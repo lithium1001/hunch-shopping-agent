@@ -1,0 +1,187 @@
+[
+  {
+    "arm": "all",
+    "note": "every utterance, then every slot (current default)",
+    "train": {
+      "original": 0.96452,
+      "light": 0.960705,
+      "plain": 0.964521
+    },
+    "technical_score": 0.963303,
+    "hit_rate_at_10": 1.0,
+    "mrr": 0.963345,
+    "mttc": 2.285,
+    "paired_vs_all": null,
+    "avg_query_tokens": 40.9,
+    "max_query_tokens": 275,
+    "avg_constraints": 2.94
+  },
+  {
+    "arm": "constraints_only",
+    "note": "extracted slots alone",
+    "train": {
+      "original": 0.947976,
+      "light": 0.94619,
+      "plain": 0.948048
+    },
+    "technical_score": 0.949758,
+    "hit_rate_at_10": 1.0,
+    "mrr": 0.937194,
+    "mttc": 2.57,
+    "paired_vs_all": {
+      "baseline": 0.963303,
+      "variant": 0.949758,
+      "delta": -0.013545,
+      "lo": -0.021208,
+      "hi": -0.007004,
+      "p_variant_higher": 0.0
+    },
+    "avg_query_tokens": 13.5,
+    "max_query_tokens": 76,
+    "avg_constraints": 3.2
+  },
+  {
+    "arm": "constraints+category",
+    "note": "the aisle, then the slots",
+    "train": {
+      "original": 0.958675,
+      "light": 0.959889,
+      "plain": 0.959889
+    },
+    "technical_score": 0.959573,
+    "hit_rate_at_10": 1.0,
+    "mrr": 0.953909,
+    "mttc": 2.33,
+    "paired_vs_all": {
+      "baseline": 0.963303,
+      "variant": 0.959573,
+      "delta": -0.00373,
+      "lo": -0.008656,
+      "hi": 0.00065,
+      "p_variant_higher": 0.05
+    },
+    "avg_query_tokens": 15.1,
+    "max_query_tokens": 82,
+    "avg_constraints": 2.94
+  },
+  {
+    "arm": "recent_1",
+    "note": "this turn only",
+    "train": {
+      "original": 0.957417,
+      "light": 0.954119,
+      "plain": 0.957964
+    },
+    "technical_score": 0.957856,
+    "hit_rate_at_10": 1.0,
+    "mrr": 0.955187,
+    "mttc": 2.435,
+    "paired_vs_all": {
+      "baseline": 0.963303,
+      "variant": 0.957856,
+      "delta": -0.005447,
+      "lo": -0.010821,
+      "hi": -0.000704,
+      "p_variant_higher": 0.009
+    },
+    "avg_query_tokens": 25.7,
+    "max_query_tokens": 118,
+    "avg_constraints": 3.03
+  },
+  {
+    "arm": "recent_2",
+    "note": "last two turns",
+    "train": {
+      "original": 0.960116,
+      "light": 0.963009,
+      "plain": 0.960449
+    },
+    "technical_score": 0.959668,
+    "hit_rate_at_10": 1.0,
+    "mrr": 0.955228,
+    "mttc": 2.345,
+    "paired_vs_all": {
+      "baseline": 0.963303,
+      "variant": 0.959668,
+      "delta": -0.003635,
+      "lo": -0.007977,
+      "hi": -0.000587,
+      "p_variant_higher": 0.002
+    },
+    "avg_query_tokens": 34.4,
+    "max_query_tokens": 179,
+    "avg_constraints": 2.94
+  },
+  {
+    "arm": "recent_3",
+    "note": "last three turns",
+    "train": {
+      "original": 0.964449,
+      "light": 0.962151,
+      "plain": 0.96202
+    },
+    "technical_score": 0.962802,
+    "hit_rate_at_10": 1.0,
+    "mrr": 0.963339,
+    "mttc": 2.31,
+    "paired_vs_all": {
+      "baseline": 0.963303,
+      "variant": 0.962802,
+      "delta": -0.000501,
+      "lo": -0.003118,
+      "hi": 0.002121,
+      "p_variant_higher": 0.302
+    },
+    "avg_query_tokens": 38.9,
+    "max_query_tokens": 233,
+    "avg_constraints": 2.94
+  },
+  {
+    "arm": "recent_4",
+    "note": "last four turns",
+    "train": {
+      "original": 0.964163,
+      "light": 0.960705,
+      "plain": 0.962755
+    },
+    "technical_score": 0.962954,
+    "hit_rate_at_10": 1.0,
+    "mrr": 0.962512,
+    "mttc": 2.29,
+    "paired_vs_all": {
+      "baseline": 0.963303,
+      "variant": 0.962954,
+      "delta": -0.000349,
+      "lo": -0.000901,
+      "hi": 0.0,
+      "p_variant_higher": 0.0
+    },
+    "avg_query_tokens": 40.7,
+    "max_query_tokens": 275,
+    "avg_constraints": 2.94
+  },
+  {
+    "arm": "recent_6",
+    "note": "last six turns",
+    "train": {
+      "original": 0.96452,
+      "light": 0.960705,
+      "plain": 0.964521
+    },
+    "technical_score": 0.963303,
+    "hit_rate_at_10": 1.0,
+    "mrr": 0.963345,
+    "mttc": 2.285,
+    "paired_vs_all": {
+      "baseline": 0.963303,
+      "variant": 0.963303,
+      "delta": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "p_variant_higher": 0.0
+    },
+    "avg_query_tokens": 40.9,
+    "max_query_tokens": 275,
+    "avg_constraints": 2.94
+  }
+]

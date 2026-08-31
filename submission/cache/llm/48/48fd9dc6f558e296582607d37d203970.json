@@ -1,0 +1,6 @@
+{
+  "completion_tokens": 28,
+  "model": "google/gemma-4-31b-it",
+  "prompt_tokens": 180,
+  "text": "I am showing you options with elastic closures, starting with Vanity Fair because it explicitly lists that feature. Do you have any other requirements?"
+}

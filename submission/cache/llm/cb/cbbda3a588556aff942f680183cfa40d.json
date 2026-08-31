@@ -1,0 +1,6 @@
+{
+  "completion_tokens": 39,
+  "model": "google/gemma-4-31b-it",
+  "prompt_tokens": 197,
+  "text": "I am showing a single best guess because I would rather check than pad the list, starting with this dress since it explicitly lists both satin and silk. Are there any other requirements you have?"
+}

@@ -1,0 +1,811 @@
+<title>Shopping Copilot: session walkthrough</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Shopping Copilot walkthrough: a three-pane inspector, not a slide deck.
+
+   Layout follows an earlier tool of ours, and the proportions are the argument:
+   a narrow rail to pick the case, a wide centre carrying what the agent found,
+   a fixed side pane carrying the conversation that produced it. The information
+   is the body; the chat assists.
+
+   Palette is Amazon's, pinned in the project brief: colours only, no marks, no
+   logos, no product imagery. Type is IBM Plex: an instrument face rather than a
+   marketing one, with its mono companion doing the work wherever identifiers
+   and score columns have to line up. Chinese falls back to the system face on
+   purpose: no CJK webfont is worth several megabytes on a page that has to
+   open from a thumb drive.
+
+   Everything is one file with no dependency beyond the font link, because the
+   machine this gets demoed on is the machine where `npm install` fails. */
+
+/* Light is the default and also the un-stamped system state. Dark redefines
+   only the tokens, twice: once for a dark OS that has not been overridden, once
+   for an explicit toggle. No component rule ever sits inside a theme block. */
+:root{
+  color-scheme:light;
+  /* Amazon retail, as specified. */
+  --ink:#131921;          /* squid ink: top bar */
+  --ink-text:#FFFFFF;
+  --ink-dim:#B9C0C2;
+  --nav:#232F3E;          /* secondary bar, agent bubbles */
+  --nav-text:#FFFFFF;
+  --nav-hover:#2E3A4C;
+  --nav-chip:#3B475A;
+
+  --accent:#FF9900;       /* the one bold colour: the target, and only the target */
+  --accent-ink:#131921;   /* text that sits on the accent */
+  --accent-soft:#FFF3E0;
+  --accent-line:#F0B95C;
+  --accent-deep:#8A4B00;  /* accent-as-text, legible on light ground */
+
+  --teal:#007185;         /* interactive / evidence */
+  --teal-soft:#E6F2F4;
+  --teal-line:#A9CFD5;
+  --teal-deep:#04555C;
+
+  --price:#B12704;        /* money, and misses */
+  --price-soft:#FDECEA;
+  --price-line:#EFB3AA;
+  --star:#DE7921;         /* ratings + popularity prior, darkened for contrast */
+  --ok:#1E7B34;
+
+  /* Neutrals biased a touch warm so they sit with the orange rather than
+     fighting it: a pure slate grey reads as unconsidered next to #FF9900. */
+  --ground:#EAEDED;
+  --surface:#FFFFFF;
+  --surface-2:#F6F7F7;    /* panel headers, notes */
+  --surface-3:#F0F3F3;    /* hover, inert fills */
+  --line:#D3D8D8;
+  --line-soft:#E6E9E9;
+  --text:#0F1111;
+  --muted:#565959;
+  --faint:#7C8384;
+
+  --bar-1:var(--teal);
+  --bar-2:var(--accent);
+  --bar-3:var(--star);
+
+  --rail:264px;
+  --chat:384px;
+  --radius:6px;
+  --sans:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',
+    'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular','Cascadia Mono',
+    'Courier New',monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --ink:#080B10;
+    --ink-text:#F2F4F4;
+    --ink-dim:#8D9799;
+    --nav:#1E2735;
+    --nav-text:#EDEFEF;
+    --nav-hover:#283445;
+    --nav-chip:#3A4859;
+
+    --accent:#FF9900;
+    --accent-ink:#131921;
+    --accent-soft:#33240B;
+    --accent-line:#7A5510;
+    --accent-deep:#FFC46B;
+
+    --teal:#4FBECD;
+    --teal-soft:#0E2A2F;
+    --teal-line:#245A63;
+    --teal-deep:#9EDDE6;
+
+    --price:#FF8A7A;
+    --price-soft:#361714;
+    --price-line:#7A342C;
+    --star:#FFA41C;
+    --ok:#5FD07E;
+
+    --ground:#0F141B;
+    --surface:#171E27;
+    --surface-2:#1D2631;
+    --surface-3:#232D39;
+    --line:#2E3A47;
+    --line-soft:#242E39;
+    --text:#E9ECEC;
+    --muted:#A5ADAE;
+    --faint:#7C8688;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ink:#080B10;
+  --ink-text:#F2F4F4;
+  --ink-dim:#8D9799;
+  --nav:#1E2735;
+  --nav-text:#EDEFEF;
+  --nav-hover:#283445;
+  --nav-chip:#3A4859;
+
+  --accent:#FF9900;
+  --accent-ink:#131921;
+  --accent-soft:#33240B;
+  --accent-line:#7A5510;
+  --accent-deep:#FFC46B;
+
+  --teal:#4FBECD;
+  --teal-soft:#0E2A2F;
+  --teal-line:#245A63;
+  --teal-deep:#9EDDE6;
+
+  --price:#FF8A7A;
+  --price-soft:#361714;
+  --price-line:#7A342C;
+  --star:#FFA41C;
+  --ok:#5FD07E;
+
+  --ground:#0F141B;
+  --surface:#171E27;
+  --surface-2:#1D2631;
+  --surface-3:#232D39;
+  --line:#2E3A47;
+  --line-soft:#242E39;
+  --text:#E9ECEC;
+  --muted:#A5ADAE;
+  --faint:#7C8688;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:var(--sans);
+  font-size:13.5px;line-height:1.45;
+  color:var(--text);background:var(--ground);
+  -webkit-font-smoothing:antialiased;
+}
+/* Figures read as a ledger: one face, tabular, so columns align digit for digit. */
+.num,.kpi-v,td.n,.rank-badge,.pc-rank,.tbtn .r,.chip .w,.ci,.step .v{
+  font-family:var(--mono);font-variant-numeric:tabular-nums;
+  font-feature-settings:'tnum' 1;letter-spacing:-.01em;
+}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ── top bar ───────────────────────────────────────────────────────── */
+.top{height:52px;display:flex;align-items:center;gap:18px;padding:0 16px;
+  background:var(--ink);color:var(--ink-text);position:relative;z-index:20}
+.mark{width:28px;height:28px;border-radius:5px;background:var(--accent);
+  color:var(--accent-ink);display:grid;place-items:center;
+  font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:-.03em}
+.brand{display:flex;align-items:center;gap:10px}
+.brand b{font-size:14px;font-weight:600;letter-spacing:-.01em}
+.brand span{display:block;font-size:11px;color:var(--ink-dim);line-height:1.2}
+.tabs{display:flex;gap:2px;margin-left:14px}
+.tab{background:transparent;border:0;padding:7px 14px;border-radius:5px;cursor:pointer;
+  color:var(--ink-dim);font-size:12.5px}
+.tab:hover{background:var(--nav-hover);color:var(--ink-text)}
+.tab[aria-selected="true"]{background:var(--nav);color:var(--nav-text);font-weight:600}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:14px;
+  font-size:11.5px;color:var(--ink-dim)}
+.top-right b{color:var(--accent);font-size:13px}
+
+/* ── shell ─────────────────────────────────────────────────────────── */
+.shell{display:flex;height:calc(100vh - 52px);overflow:hidden}
+.rail{width:var(--rail);flex:0 0 var(--rail);background:var(--surface);
+  border-right:1px solid var(--line);display:flex;flex-direction:column}
+.body{flex:1;min-width:0;overflow-y:auto;padding:16px 18px 40px}
+.chat{width:var(--chat);flex:0 0 var(--chat);background:var(--surface);
+  border-left:1px solid var(--line);display:flex;flex-direction:column}
+
+/* ── left rail ─────────────────────────────────────────────────────── */
+.rail-head{padding:12px 14px 10px;border-bottom:1px solid var(--line-soft)}
+.rail-head h2{margin:0 0 8px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);font-weight:600}
+.filters{display:flex;flex-wrap:wrap;gap:4px}
+.filter{border:1px solid var(--line);background:var(--surface);border-radius:999px;
+  padding:3px 9px;font-size:11px;cursor:pointer;color:var(--muted)}
+.filter:hover{border-color:var(--teal);color:var(--teal)}
+.filter[aria-pressed="true"]{background:var(--nav);border-color:var(--nav);
+  color:var(--nav-text)}
+.slist{flex:1;overflow-y:auto}
+.srow{display:flex;align-items:center;gap:8px;width:100%;text-align:left;
+  padding:8px 14px;border:0;border-bottom:1px solid var(--line-soft);
+  background:var(--surface);cursor:pointer;color:var(--text)}
+.srow:hover{background:var(--surface-3)}
+.srow[aria-current="true"]{background:var(--accent-soft);
+  box-shadow:inset 3px 0 0 var(--accent)}
+.srow-main{flex:1;min-width:0}
+.srow-id{font-family:var(--mono);font-size:12px;font-weight:600;display:block}
+.srow-sub{font-size:11px;color:var(--faint);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;display:block}
+.dot{width:7px;height:7px;border-radius:50%;flex:0 0 7px}
+.dot.hit{background:var(--ok)}
+.dot.miss{background:var(--price)}
+.rank-badge{font-size:11px;font-weight:600;color:var(--muted)}
+
+/* ── panels ────────────────────────────────────────────────────────── */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  margin-bottom:14px;overflow:hidden}
+.panel > h3{margin:0;padding:9px 14px;font-size:11px;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--muted);font-weight:600;
+  border-bottom:1px solid var(--line-soft);background:var(--surface-2);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.panel > h3 .hint{margin-left:auto;text-transform:none;letter-spacing:0;
+  font-weight:400;color:var(--faint);font-size:11px}
+.pad{padding:12px 14px}
+
+/* turn strip */
+.turnstrip{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tbtn{border:1px solid var(--line);background:var(--surface);border-radius:5px;
+  padding:5px 10px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:6px;
+  color:var(--text)}
+.tbtn:hover{border-color:var(--teal)}
+.tbtn[aria-current="true"]{background:var(--nav);border-color:var(--nav);
+  color:var(--nav-text)}
+.tbtn .r{font-size:10.5px;padding:1px 5px;border-radius:999px;
+  background:var(--surface-3);color:var(--muted)}
+.tbtn[aria-current="true"] .r{background:var(--nav-chip);color:var(--nav-text)}
+.tbtn .r.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);
+  background:var(--surface-2);border-radius:999px;padding:3px 10px;font-size:12px;
+  max-width:100%}
+.chip.new{background:var(--accent-soft);border-color:var(--accent-line);font-weight:600}
+.chip.cat{background:var(--teal-soft);border-color:var(--teal-line);color:var(--teal-deep)}
+.chip.faded{opacity:.55}
+.chip .w{font-size:10.5px;color:var(--muted)}
+.chip .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px}
+.empty{color:var(--faint);font-size:12px;font-style:italic}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:5px;padding:2px 8px;
+  font-size:11.5px;font-weight:600}
+.badge.retract{background:var(--price-soft);color:var(--price);
+  border:1px solid var(--price-line)}
+
+/* pipeline flow; each cell is a real stage, in the order it runs */
+.flow{display:flex;align-items:stretch;flex-wrap:wrap}
+.step{flex:1;min-width:112px;padding:10px 12px;border-right:1px solid var(--line-soft)}
+.step:last-child{border-right:0}
+.step .k{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint)}
+.step .v{font-size:16px;font-weight:600;margin-top:2px;display:block}
+.step .d{font-size:11px;color:var(--muted);margin-top:1px}
+.step.off .v,.step.off .d{color:var(--faint);font-weight:400}
+.step .v.link{color:var(--teal)}
+.step .v.orange{color:var(--accent-deep)}
+.step .v.word{font-family:var(--sans);font-size:14px}
+
+/* results table: a merchandising console, not a card wall. Columns are fixed
+   so price reads against price and review count against review count; the
+   target row is the one place the accent is spent. */
+.results{min-width:1020px}
+.results th{position:sticky;top:0;z-index:1}
+.results td{vertical-align:top;border-bottom:1px solid var(--line-soft)}
+.results tbody tr:hover td{background:var(--surface-3)}
+.results tr.target td{background:var(--accent-soft)}
+.results tr.target td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+.c-rank{width:64px;white-space:nowrap}
+.c-item{width:30%;min-width:230px}
+.c-cat{width:132px}
+.c-price{width:82px}
+.c-rating{width:96px;white-space:nowrap}
+.c-rev{width:76px}
+.c-why{min-width:210px}
+.c-sig{width:150px}
+.pc-rank{font-size:11px;font-weight:600;color:var(--nav-text);background:var(--nav);
+  border-radius:4px;padding:1px 6px;display:inline-block}
+.results tr.target .pc-rank{background:var(--accent);color:var(--accent-ink)}
+.pc-title{font-size:12.5px;line-height:1.35;font-weight:600;display:-webkit-box;
+  -webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pc-sub{display:block;font-size:11px;color:var(--faint);margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-sub code{font-family:var(--mono);font-size:10.5px}
+.pc-price{color:var(--price);font-weight:600;font-size:13px}
+.stars{color:var(--star);letter-spacing:-1px}
+.pc-cat{font-size:11.5px;color:var(--muted);display:block;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dash{font-size:11.5px;color:var(--faint)}
+.why{display:flex;flex-wrap:wrap;gap:4px}
+.why .wc{font-size:11px;background:var(--teal-soft);color:var(--teal-deep);
+  border:1px solid var(--teal-line);border-radius:4px;padding:1px 6px;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{display:flex;height:5px;border-radius:3px;overflow:hidden;
+  background:var(--surface-3);width:100%}
+.bar i{display:block;height:100%}
+.bar .b1{background:var(--bar-1)}
+.bar .b2{background:var(--bar-2)}
+.bar .b3{background:var(--bar-3)}
+.sig-n{display:block;font-size:10px;color:var(--faint);margin-top:3px;
+  white-space:nowrap}
+.bar-legend{display:inline-flex;gap:10px;font-size:10.5px;color:var(--muted);
+  flex-wrap:wrap}
+.bar-legend .lg{display:inline-flex;align-items:center;gap:4px}
+.sw{width:7px;height:7px;border-radius:2px;display:inline-block}
+.tgt-flag{display:block;margin-top:3px;font-size:10px;font-weight:600;
+  color:var(--accent-deep);letter-spacing:.04em}
+
+/* ── chat pane ─────────────────────────────────────────────────────── */
+.chat-head{padding:11px 14px;border-bottom:1px solid var(--line-soft);
+  background:var(--surface-2)}
+.chat-head b{font-size:12.5px}
+.chat-head div{font-size:11px;color:var(--muted);margin-top:2px}
+.stream{flex:1;overflow-y:auto;padding:14px}
+.turnblock{border:0;background:transparent;padding:0;width:100%;text-align:left;
+  cursor:pointer;display:block;margin-bottom:4px;border-radius:var(--radius);
+  color:var(--text)}
+.turnblock[aria-current="true"] .bubble.you{outline:2px solid var(--accent);
+  outline-offset:1px}
+.tno{font-size:10.5px;color:var(--faint);letter-spacing:.05em;margin:10px 0 4px}
+.bubble{border-radius:10px;padding:8px 11px;font-size:12.5px;line-height:1.45;
+  max-width:94%;white-space:pre-wrap;word-break:break-word}
+.bubble.you{background:var(--surface-3);border:1px solid var(--line-soft)}
+.bubble.bot{background:var(--nav);color:var(--nav-text);margin-left:auto;margin-top:5px}
+.bubble.bot .ask{display:block;margin-top:4px;font-size:11px;color:var(--ink-dim)}
+.gate{display:flex;align-items:center;gap:8px;margin:12px 0 8px}
+.gate hr{flex:1;border:0;border-top:1px dashed var(--price)}
+.gate span{font-size:10.5px;color:var(--price);font-weight:600;letter-spacing:.04em}
+.outcome{padding:10px 14px;border-top:1px solid var(--line-soft);font-size:12px;
+  background:var(--surface-2)}
+.outcome b{font-size:12.5px}
+.ok{color:var(--ok)}
+.bad{color:var(--price)}
+
+/* ── evidence view ─────────────────────────────────────────────────── */
+.ev{max-width:1180px;margin:0 auto;padding:18px 20px 60px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(152px,1fr));gap:10px;
+  margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px 14px}
+.kpi-k{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint)}
+.kpi-v{font-size:24px;font-weight:600;margin-top:2px;letter-spacing:-.02em;display:block}
+.kpi-d{font-size:11.5px;color:var(--muted);margin-top:2px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px}
+th,td{padding:7px 12px;text-align:left;border-bottom:1px solid var(--line-soft)}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);
+  font-weight:600;background:var(--surface-2)}
+td.n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+tr.hl{background:var(--accent-soft)}
+.pos{color:var(--ok);font-weight:600}
+.neg{color:var(--price);font-weight:600}
+.ci{color:var(--muted);font-size:11.5px}
+.note{font-size:12px;color:var(--muted);padding:10px 14px;
+  border-top:1px solid var(--line-soft);background:var(--surface-2)}
+.note b{color:var(--text)}
+.note code{font-family:var(--mono);font-size:11.5px;background:var(--surface-3);
+  padding:1px 5px;border-radius:3px}
+
+@media (max-width:1180px){
+  :root{--rail:210px;--chat:320px}
+}
+@media (max-width:900px){
+  .shell{flex-direction:column;height:auto;overflow:visible}
+  .rail,.chat{width:auto;flex:none;border:0;border-bottom:1px solid var(--line)}
+  .slist{max-height:220px}
+  .stream{max-height:420px}
+}
+</style>
+
+<div class="top">
+  <div class="brand">
+    <div class="mark">SC</div>
+    <div><b>Shopping Copilot</b><span>TechJam Track 4 · multi-turn conversational product search</span></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-view="walk">Walkthrough</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="ev">Evidence</button>
+  </div>
+  <div class="top-right">
+    <span id="topScore"></span>
+    <span id="topGen"></span>
+  </div>
+</div>
+
+<div class="shell" id="walk">
+  <aside class="rail">
+    <div class="rail-head">
+      <h2>Sessions <span id="sCount" class="num"></span></h2>
+      <div class="filters" id="filters"></div>
+    </div>
+    <div class="slist" id="slist"></div>
+  </aside>
+
+  <main class="body" id="center"></main>
+
+  <aside class="chat">
+    <div class="chat-head" id="chatHead"></div>
+    <div class="stream" id="stream"></div>
+    <div class="outcome" id="outcome"></div>
+  </aside>
+</div>
+
+<div class="ev" id="ev" hidden></div>
+
+<script>
+const DATA = /*__DATA__*/null;
+
+/* ── helpers ─────────────────────────────────────────────────────── */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g,
+  (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num = (v, d = 4) => (v == null || isNaN(v)) ? "–" : Number(v).toFixed(d);
+const int = (v) => (v == null) ? "–" : Number(v).toLocaleString();
+function stars(r){
+  if(r == null) return "";
+  const full = Math.round(Number(r));
+  return "★★★★★".slice(0, full) + "☆☆☆☆☆".slice(0, 5 - full);
+}
+function price(p){
+  if(p == null || p === "") return null;
+  const n = Number(p);
+  return isNaN(n) ? String(p) : "$" + n.toFixed(2);
+}
+
+const SCENARIOS = ["all", "buying", "browsing", "intent_override", "boundary"];
+const SCENARIO_CN = {all:"All", buying:"Buying", browsing:"Browsing",
+  intent_override:"Changes mind", boundary:"No preference"};
+
+let filter = "all";
+let current = 0;      // index into DATA.sessions
+let turnIndex = 0;
+
+/* ── left rail ───────────────────────────────────────────────────── */
+function visible(){
+  return DATA.sessions
+    .map((s, i) => ({s, i}))
+    .filter(({s}) => filter === "all" || s.scenario === filter);
+}
+
+function renderFilters(){
+  $("filters").innerHTML = SCENARIOS.map((k) =>
+    `<button class="filter" data-k="${k}" aria-pressed="${k === filter}">${SCENARIO_CN[k]}</button>`
+  ).join("");
+  $("filters").querySelectorAll(".filter").forEach((b) => {
+    b.onclick = () => {
+      filter = b.dataset.k;
+      const rows = visible();
+      if(rows.length && !rows.some((r) => r.i === current)) select(rows[0].i);
+      renderFilters(); renderList();
+    };
+  });
+}
+
+function renderList(){
+  const rows = visible();
+  $("sCount").textContent = rows.length;
+  $("slist").innerHTML = rows.map(({s, i}) => `
+    <button class="srow" data-i="${i}" aria-current="${i === current}">
+      <span class="dot ${s.hit ? "hit" : "miss"}"></span>
+      <span class="srow-main">
+        <span class="srow-id">${esc(s.id)}</span>
+        <span class="srow-sub">${esc(SCENARIO_CN[s.scenario] || s.scenario)} · ${esc(s.targetTitle || "")}</span>
+      </span>
+      <span class="rank-badge">${s.hit ? "#" + s.rank : "miss"}</span>
+    </button>`).join("");
+  $("slist").querySelectorAll(".srow").forEach((b) => {
+    b.onclick = () => select(Number(b.dataset.i));
+  });
+  const active = $("slist").querySelector('[aria-current="true"]');
+  if(active) active.scrollIntoView({block:"nearest"});
+}
+
+function select(i){
+  current = i;
+  const s = DATA.sessions[i];
+  // Open on the turn that decided the session: the hit, or the last turn.
+  const hitAt = s.turns.findIndex((t) => t.rank === s.rank && s.hit);
+  turnIndex = hitAt >= 0 ? hitAt : s.turns.length - 1;
+  renderList(); renderSession();
+}
+
+/* ── centre: what the agent understood, ran and returned ─────────── */
+function renderSession(){
+  const s = DATA.sessions[current];
+  const t = s.turns[turnIndex] || s.turns[0];
+  const gated = s.overrideTurn && t.n < s.overrideTurn;
+
+  const consChips = t.cons.length ? t.cons.map((c) => {
+    const w = t.weights && t.weights[c];
+    const fresh = t.consNew.includes(c);
+    const faded = w != null && w < 1;
+    return `<span class="chip ${fresh ? "new" : ""} ${faded ? "faded" : ""}">
+      <span class="txt">${esc(c)}</span>
+      ${faded ? `<span class="w">×${w.toFixed(2)}</span>` : ""}</span>`;
+  }).join("") : `<span class="empty">no concrete requirement stated yet</span>`;
+
+  const exp = t.exp || [];
+  const sum = (k) => exp.reduce((a, r) => a + (r[k] || 0), 0);
+  const total = sum("bm25") + sum("phrase") + sum("prior") || 1;
+
+  $("center").innerHTML = `
+  <div class="panel">
+    <h3>Turns <span class="hint">click a turn to see the state at that point; the badge is where the target ranked</span></h3>
+    <div class="pad turnstrip">
+      ${s.turns.map((x, i) => `
+        <button class="tbtn" data-i="${i}" aria-current="${i === turnIndex}">
+          Turn ${x.n}
+          <span class="r ${x.rank === 1 ? "on" : ""}">${x.rank ? "#" + x.rank : "not in top 10"}</span>
+        </button>`).join("")}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>&#9312; What it understood
+      <span class="hint">requirements are grounded against the product catalog, not matched against sentence templates</span></h3>
+    <div class="pad">
+      <div class="chips" style="margin-bottom:10px">
+        ${t.cat ? `<span class="chip cat ${t.catNew ? "new" : ""}">aisle · ${esc(t.cat)}</span>`
+                : `<span class="empty">no aisle identified yet</span>`}
+        ${t.track ? `<span class="chip">${t.track === "directed"
+          ? "stating requirements" : "still browsing"}</span>` : ""}
+        ${t.retract ? `<span class="badge retract">retraction detected: earlier requirements kept at half weight, rejected items made eligible again</span>` : ""}
+      </div>
+      <div class="chips">${consChips}</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>&#9313; What it called <span class="hint">ranking is decided entirely by local lexical channels · 0 model calls in this run · 0 tokens</span></h3>
+    <div class="flow">
+      <div class="step">
+        <div class="k">Understanding</div>
+        <div class="v link">${t.cons.length}</div>
+        <div class="d">requirements (${t.consNew.length} new this turn)</div>
+      </div>
+      <div class="step">
+        <div class="k">Candidate pool</div>
+        <div class="v">${int(t.pool)}</div>
+        <div class="d">${t.cat ? "narrowed from 50,000 by aisle" : "whole catalog"}</div>
+      </div>
+      <div class="step ${sum("bm25") ? "" : "off"}">
+        <div class="k">BM25</div>
+        <div class="v">${(100 * sum("bm25") / total).toFixed(0)}%</div>
+        <div class="d">share of the top-10 score</div>
+      </div>
+      <div class="step ${sum("phrase") ? "" : "off"}">
+        <div class="k">Exact phrase</div>
+        <div class="v orange">${(100 * sum("phrase") / total).toFixed(0)}%</div>
+        <div class="d">${sum("phrase") ? "matched a real feature string" : "no match this turn"}</div>
+      </div>
+      <div class="step">
+        <div class="k">Popularity prior</div>
+        <div class="v">${(100 * sum("prior") / total).toFixed(0)}%</div>
+        <div class="d">review count / rating</div>
+      </div>
+      <div class="step ${t.skipped ? "" : "off"}">
+        <div class="k">Already shown</div>
+        <div class="v">${t.skipped}</div>
+        <div class="d">${t.skipped
+          ? "shown earlier and passed over, so demoted to the tail"
+          : "first turn, nothing shown yet"}</div>
+      </div>
+      <div class="step">
+        <div class="k">Question</div>
+        <div class="v link word">${esc(t.ask || "none")}</div>
+        <div class="d">${t.ask ? "asked and recommended in the same turn" : "&#8212;"}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>&#9314; The ten it returned
+      <span class="hint">${gated
+        ? "before the change of mind, even rank 1 does not score"
+        : "the orange row is the product the shopper actually wants"}</span></h3>
+    <div class="tablewrap">
+      <table class="results">
+        <thead><tr>
+          <th class="c-rank">Rank</th>
+          <th class="c-item">Product</th>
+          <th class="c-cat">Aisle</th>
+          <th class="n c-price">Price</th>
+          <th class="c-rating">Rating</th>
+          <th class="n c-rev">Reviews</th>
+          <th class="c-why">Which stated requirements it actually carries</th>
+          <th class="c-sig">Signal mix</th>
+        </tr></thead>
+        <tbody>${t.recs.map((asin, i) => row(asin, i, exp[i], s)).join("")}</tbody>
+      </table>
+    </div>
+    <div class="note">
+      The requirements column lists what this product <b>actually has</b> out of
+      what the shopper has said so far. Not similarity: the string is really in
+      its fields. The signal mix is each channel's share of the score:
+      <span class="bar-legend" style="margin-left:4px">
+        <span class="lg"><i class="sw" style="background:var(--bar-1)"></i>BM25</span>
+        <span class="lg"><i class="sw" style="background:var(--bar-2)"></i>exact phrase</span>
+        <span class="lg"><i class="sw" style="background:var(--bar-3)"></i>popularity prior</span>
+      </span>
+    </div>
+  </div>`;
+
+  $("center").querySelectorAll(".tbtn").forEach((b) => {
+    b.onclick = () => { turnIndex = Number(b.dataset.i); renderSession(); renderChat(); };
+  });
+  renderChat();
+}
+
+/* One result row. A merchandising console reads down columns -- price against
+   price, review count against review count -- which a card grid makes
+   impossible, so the ranked list is a table and the figures are monospaced. */
+function row(asin, i, e, s){
+  const p = DATA.products[asin] || {};
+  const isTarget = asin === s.target;
+  const parts = e ? [e.bm25 || 0, e.phrase || 0, e.prior || 0] : [0, 0, 0];
+  const tot = parts.reduce((a, b) => a + b, 0) || 1;
+  const pct = parts.map((v) => (100 * v / tot).toFixed(1) + "%");
+  const pr = price(p.p);
+  const matched = (e && e.matched) || [];
+  return `
+  <tr class="${isTarget ? "target" : ""}">
+    <td class="c-rank">
+      <span class="pc-rank">${i + 1}</span>
+      ${isTarget ? `<span class="tgt-flag">target</span>` : ""}
+    </td>
+    <td class="c-item">
+      <span class="pc-title">${esc(p.t || asin)}</span>
+      <span class="pc-sub">${esc(p.s || "")}${p.s ? " · " : ""}<code>${esc(asin)}</code></span>
+    </td>
+    <td class="c-cat"><span class="pc-cat">${esc(p.c || "–")}</span></td>
+    <td class="n c-price">${pr ? `<span class="pc-price">${pr}</span>`
+      : `<span class="dash">no price</span>`}</td>
+    <td class="c-rating">${p.r != null
+      ? `<span class="stars">${stars(p.r)}</span> <span class="num">${Number(p.r).toFixed(1)}</span>`
+: `<span class="dash">–</span>`}</td>
+    <td class="n c-rev">${p.n != null ? int(p.n) : "–"}</td>
+    <td class="c-why">${matched.length
+      ? `<span class="why">${matched.map((m) =>
+          `<span class="wc" title="${esc(m)}">${esc(m)}</span>`).join("")}</span>`
+      : `<span class="dash">none · here on lexical similarity and popularity</span>`}</td>
+    <td class="c-sig">
+      <span class="bar" title="BM25 ${pct[0]} · exact phrase ${pct[1]} · popularity prior ${pct[2]}">
+        <i class="b1" style="width:${pct[0]}"></i>
+        <i class="b2" style="width:${pct[1]}"></i>
+        <i class="b3" style="width:${pct[2]}"></i>
+      </span>
+      <span class="sig-n num">${pct[0]} / ${pct[1]} / ${pct[2]}</span>
+    </td>
+  </tr>`;
+}
+
+/* ── right: the conversation ─────────────────────────────────────── */
+function renderChat(){
+  const s = DATA.sessions[current];
+  $("chatHead").innerHTML = `
+    <b>${esc(s.id)} · ${esc(SCENARIO_CN[s.scenario] || s.scenario)}</b>
+    <div>The shopper wants: ${esc(s.targetTitle || s.target)}</div>`;
+
+  $("stream").innerHTML = s.turns.map((t, i) => `
+    ${s.overrideTurn === t.n
+      ? `<div class="gate"><hr><span>change of mind · scoring starts from this turn</span><hr></div>` : ""}
+    <button class="turnblock" data-i="${i}" aria-current="${i === turnIndex}">
+      <div class="tno">Turn ${t.n}</div>
+      <div class="bubble you">${esc(t.msg)}</div>
+      <div class="bubble bot">${esc(t.reply)}
+        <span class="ask">returned ten products${t.rank ? ` · target at #${t.rank}` : " · target not among them"}</span>
+      </div>
+    </button>`).join("");
+
+  $("stream").querySelectorAll(".turnblock").forEach((b) => {
+    b.onclick = () => { turnIndex = Number(b.dataset.i); renderSession(); };
+  });
+
+  $("outcome").innerHTML = s.hit
+    ? `<b class="ok">hit</b> · entered the top ten on turn ${s.hitTurn}, at #${s.rank}
+       <span class="ci">(MRR scores 1/${s.rank} = ${(1 / s.rank).toFixed(3)})</span>`
+    : `<b class="bad">miss</b> · the target never entered the top ten in ten turns`;
+}
+
+/* ── evidence view ───────────────────────────────────────────────── */
+const WORDING_CN = {original:"simulator's own", light:"reworded · natural",
+  plain:"reworded · plain", terse:"reworded · terse (held out)",
+  chatty:"reworded · chatty (held out)"};
+
+function renderEvidence(){
+  const e = DATA.evidence, h = e.headline || {};
+  const w = e.wordings || [];
+  const scores = w.map((x) => x.score).filter((v) => v != null);
+  const spread = scores.length ? Math.max(...scores) - Math.min(...scores) : null;
+
+  $("ev").innerHTML = `
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-k">TechnicalScore</div>
+      <div class="kpi-v">${num(h.score)}</div>
+      <div class="kpi-d">0.5·HR + 0.3·MRR + 0.2·Efficiency</div></div>
+    <div class="kpi"><div class="kpi-k">HR@10</div><div class="kpi-v">${num(h.hr, 3)}</div>
+      <div class="kpi-d">${Math.round((h.hr || 0) * 200)} of 200 sessions hit</div></div>
+    <div class="kpi"><div class="kpi-k">MRR</div><div class="kpi-v">${num(h.mrr, 4)}</div>
+      <div class="kpi-d">mean reciprocal rank of the target</div></div>
+    <div class="kpi"><div class="kpi-k">MTTC</div><div class="kpi-v">${num(h.mttc, 2)}</div>
+      <div class="kpi-d">mean turns to first hit</div></div>
+    <div class="kpi"><div class="kpi-k">Cross-wording spread</div>
+      <div class="kpi-v">${spread == null ? "–" : num(spread, 4)}</div>
+      <div class="kpi-d">best minus worst of five wordings</div></div>
+    <div class="kpi"><div class="kpi-k">Cost per turn, this run</div>
+      <div class="kpi-v">0</div>
+      <div class="kpi-d">tokens · with no key it falls back deterministically</div></div>
+  </div>
+
+  <div class="panel">
+    <h3>Same meaning, different words
+      <span class="hint">the requirements, their order and when they are disclosed are untouched; only the carrier wording changes</span></h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Wording</th><th class="n">before</th><th class="n">now</th>
+        <th class="n">HR@10</th><th class="n">MRR</th>
+        <th class="n">aisle parsed</th><th class="n">retraction seen</th></tr></thead>
+      <tbody>${w.map((x) => `
+        <tr class="${x.name === "original" ? "hl" : ""}">
+          <td>${esc(WORDING_CN[x.name] || x.name)}</td>
+          <td class="n ci">${num(x.before)}</td>
+          <td class="n"><b>${num(x.score)}</b></td>
+          <td class="n">${num(x.hr, 3)}</td>
+          <td class="n">${num(x.mrr, 4)}</td>
+          <td class="n">${x.beforeParsed.category_parsed ?? " ("} → <b>${x.parsed.category_parsed ?? ") "}</b></td>
+          <td class="n">${x.beforeParsed.override_seen ?? " ("} → <b>${x.parsed.override_seen ?? ") "}</b></td>
+        </tr>`).join("")}</tbody>
+    </table></div>
+    <div class="note">Before the rewrite the parser went to <b>zero</b> under every
+      reworded arm: the "state tracking" was template matching all the way down.
+      The terse and chatty rows are held-out wordings, <b>written before the
+      extractor existed and opened only afterwards</b>.</div>
+  </div>
+
+  <div class="panel">
+    <h3>What each component is worth <span class="hint">switch it off, then paired-bootstrap against the full system</span></h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>What was switched off</th><th class="n">Score</th><th class="n">Δ</th>
+        <th class="n">HR@10</th><th class="n">MTTC</th><th>Note</th></tr></thead>
+      <tbody>${(e.ablation || []).map((a) => `
+        <tr class="${a.arm === "full" ? "hl" : ""}">
+          <td><b>${esc(a.arm)}</b></td>
+          <td class="n">${num(a.score)}</td>
+          <td class="n ${a.delta > 0 ? "pos" : a.delta < 0 ? "neg" : ""}">${
+            a.delta == null ? "" : (a.delta > 0 ? "+" : "") + num(a.delta)}</td>
+          <td class="n">${num(a.hr, 3)}</td>
+          <td class="n">${num(a.mttc, 2)}</td>
+          <td class="ci">${esc(a.note || "")}</td>
+        </tr>`).join("")}</tbody>
+    </table></div>
+    <div class="note"><b>The row to read is this one</b>: <code>-understanding</code>
+      is positive. Under the simulator's <b>own</b> wording, going back to literal
+      templates scores slightly higher than what we ship. That is the price of
+      robustness, paid on purpose: a little on the public set, in exchange for
+      holding up under any rewording. The Δ column is a point estimate; paired
+      intervals come from <code>python eval/report.py</code>.</div>
+  </div>
+
+  <div class="panel">
+    <h3>By scenario</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Scenario</th><th class="n">n</th><th class="n">HR@10</th>
+        <th class="n">MRR</th><th class="n">MTTC</th></tr></thead>
+      <tbody>${Object.entries(h.scenarios || {}).map(([k, v]) => `
+        <tr><td>${esc(SCENARIO_CN[k] || k)} <span class="ci">${esc(k)}</span></td>
+          <td class="n">${v.sample_count}</td><td class="n">${num(v.hit_rate_at_10, 3)}</td>
+          <td class="n">${num(v.mrr, 4)}</td><td class="n">${num(v.mttc, 2)}</td></tr>`).join("")}
+      </tbody>
+    </table></div>
+    <div class="note">Index build ${num((h.timing || {}).index_build, 2)}s ·
+      ${num((h.timing || {}).per_session_ms, 2)}ms per session ·
+      no model was called in this run, so the token count is genuinely zero rather
+      than unreported. In the shipped configuration a model writes only the
+      <code>message</code> field (+0.0000 on the score, CI [0, 0]); both optional
+      model layers ship switched off.</div>
+  </div>`;
+}
+
+/* ── boot ────────────────────────────────────────────────────────── */
+document.querySelectorAll(".tab").forEach((b) => {
+  b.onclick = () => {
+    document.querySelectorAll(".tab").forEach((x) =>
+      x.setAttribute("aria-selected", String(x === b)));
+    const walk = b.dataset.view === "walk";
+    $("walk").hidden = !walk;
+    $("ev").hidden = walk;
+  };
+});
+
+$("topScore").innerHTML = `TechnicalScore <b class="num">${
+  num((DATA.evidence.headline || {}).score)}</b>`;
+$("topGen").textContent = "generated " + DATA.generated;
+renderFilters();
+select(0);
+renderEvidence();
+</script>

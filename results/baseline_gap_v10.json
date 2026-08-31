@@ -1,0 +1,52 @@
+{
+  "arms": [
+    {
+      "arm": "starter",
+      "note": "official weak baseline, as shipped",
+      "technical_score": 0.10671,
+      "hit_rate_at_10": 0.125,
+      "mrr": 0.068034,
+      "mttc": 9.81
+    },
+    {
+      "arm": "+ask",
+      "note": "one line: ask_attribute='other'",
+      "technical_score": 0.496973,
+      "hit_rate_at_10": 0.56,
+      "mrr": 0.399242,
+      "mttc": 6.14
+    },
+    {
+      "arm": "+ask+accum",
+      "note": "three more lines: keep the history",
+      "technical_score": 0.750401,
+      "hit_rate_at_10": 0.875,
+      "mrr": 0.540002,
+      "mttc": 3.455
+    },
+    {
+      "arm": "ours (knobs off)",
+      "note": "our code, every Config switch off",
+      "technical_score": 0.328407,
+      "hit_rate_at_10": 0.425,
+      "mrr": 0.216024,
+      "mttc": 8.445
+    },
+    {
+      "arm": "ours (full)",
+      "note": "the submission",
+      "technical_score": 0.963303,
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.963345,
+      "mttc": 2.285
+    }
+  ],
+  "paired_full_vs_patched": {
+    "baseline": 0.750401,
+    "variant": 0.963303,
+    "delta": 0.212902,
+    "lo": 0.172906,
+    "hi": 0.250338,
+    "p_variant_higher": 1.0
+  }
+}

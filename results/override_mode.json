@@ -1,0 +1,551 @@
+{
+  "structure": {
+    "sessions": 30,
+    "official_same_class": 5,
+    "our_same_class": 5,
+    "old_still_true": 28,
+    "new_still_true": 30,
+    "rows": [
+      {
+        "sample_id": "public_0002",
+        "old_value": "Buckle closure",
+        "new_value": "leather",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0003",
+        "old_value": "Stainless Steel Band",
+        "new_value": "Water Resistant",
+        "official_same_class": true,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0004",
+        "old_value": "Long torso camisole for extra coverage with spagetti adjustable strap for perfect fit",
+        "new_value": "polyester",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0013",
+        "old_value": "YOUR NEW FAVORITE SLIPPERS: Slip into divine comfort with Gemma, a plush mule-style spa slipper with an adjustable hook-and-loop closure across the vamp",
+        "new_value": "Rubber sole",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0023",
+        "old_value": "Date First Available: March 19, 2021",
+        "new_value": "Hand Wash Only",
+        "official_same_class": true,
+        "our_same_class": true,
+        "old_still_true": false,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0034",
+        "old_value": "Leather Loafers Women:can be bend and curled in 360\u00b0,soft and comfortable",
+        "new_value": "leather",
+        "official_same_class": true,
+        "our_same_class": true,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0038",
+        "old_value": "Lace Slip On Sneaker",
+        "new_value": "Textile",
+        "official_same_class": true,
+        "our_same_class": true,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0046",
+        "old_value": "No Closure closure",
+        "new_value": "wool",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0052",
+        "old_value": "Hand Wash Only",
+        "new_value": "polyester",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0064",
+        "old_value": "Hand Wash Only",
+        "new_value": "cotton",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0068",
+        "old_value": "Lightweight and responsive Ultra Go midsole cushioning",
+        "new_value": "Imported",
+        "official_same_class": true,
+        "our_same_class": true,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0071",
+        "old_value": "Pull On closure",
+        "new_value": "cotton",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0072",
+        "old_value": "Department: womens",
+        "new_value": "Faux Fur",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": false,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0078",
+        "old_value": "Pull On closure",
+        "new_value": "cotton",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0080",
+        "old_value": "Button closure",
+        "new_value": "cotton",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0084",
+        "old_value": "Hand Wash Only",
+        "new_value": "nylon",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0089",
+        "old_value": "Elastic closure",
+        "new_value": "nylon",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0096",
+        "old_value": "Pull On closure",
+        "new_value": "polyester",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0103",
+        "old_value": "Imported",
+        "new_value": "cotton",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0123",
+        "old_value": "Buckle closure",
+        "new_value": "wool",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0125",
+        "old_value": "HOOK & LOOP CLOSURE: Our hats for women and men feature a strap closure in the back letting you easily adjust the size for a perfect fit",
+        "new_value": "100% Acrylic",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0130",
+        "old_value": "Hand Wash or Machine Wash with laundry bag (30\u00b0C Max)",
+        "new_value": "cotton",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0142",
+        "old_value": "Bracelet Size: Length-8.34 inch, width-0.4 inch, weight: 54g. smooth chain, lightweight and comfortable to wear, perfect for bike enthusiasts etc",
+        "new_value": "Stainless Steel Bike Bracelet: Handcrafted with high quality material, 100% HYPOALLERGENIC, Lead & Nickel Free, Stronger and very LOW MAINTENANCE Metal, long lasting IP vacuum Plat",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0144",
+        "old_value": "Zipper closure",
+        "new_value": "polyester",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0166",
+        "old_value": "Women's-specific last is designed to match the contours of women's feet",
+        "new_value": "100% waterproof women's boots are suitable for any season and any outdoor activity",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0177",
+        "old_value": "Button closure",
+        "new_value": "cotton",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0183",
+        "old_value": "Hand Wash Only",
+        "new_value": "polyester",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0186",
+        "old_value": "Ortholite Sockliner: Moisture management (Ortholite is a registered trademark of O2 Partners LLC)",
+        "new_value": "100% Synthetic",
+        "official_same_class": false,
+        "our_same_class": true,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0197",
+        "old_value": "VALUE KIT FOR MONEY SAVING - This watch band link remover is great for removing and inserting spring bars straps, and widely used in up to 30mm wide watch band replace, watch repai",
+        "new_value": "What is in the package?EFIXTK watch band tool kit comes with a watch band link pin remover with 6 extra tips, a plastic watch holder, a dual head hammer, 4 pin punches,20pcs cotter",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      },
+      {
+        "sample_id": "public_0198",
+        "old_value": "Imported",
+        "new_value": "leather",
+        "official_same_class": false,
+        "our_same_class": false,
+        "old_still_true": true,
+        "new_still_true": true
+      }
+    ]
+  },
+  "arms": {
+    "override:decay": {
+      "note": "every earlier requirement to 0.5, replacement at 1.0 (shipped)",
+      "summary": {
+        "sample_count": 30,
+        "hit_rate_at_10": 1.0,
+        "mrr": 0.924206,
+        "mttc": 3.7,
+        "efficiency": 0.73,
+        "recommended_technical_score": 0.923262,
+        "reported_token_usage": {
+          "prompt_tokens": 16386,
+          "completion_tokens": 2674,
+          "total_tokens": 19060
+        },
+        "scenario_metrics": {
+          "intent_override": {
+            "sample_count": 30,
+            "hit_rate_at_10": 1.0,
+            "mrr": 0.924206,
+            "mttc": 3.7
+          }
+        },
+        "parser": {
+          "sessions": 30,
+          "category_parsed": 30,
+          "avg_constraints": 4.1667,
+          "override_seen": 30
+        }
+      },
+      "paired_vs_decay": null
+    },
+    "override:targeted": {
+      "note": "drop only the contradicted attribute",
+      "summary": {
+        "sample_count": 30,
+        "hit_rate_at_10": 1.0,
+        "mrr": 0.94,
+        "mttc": 3.866667,
+        "efficiency": 0.713333,
+        "recommended_technical_score": 0.924667,
+        "reported_token_usage": {
+          "prompt_tokens": 9641,
+          "completion_tokens": 1651,
+          "total_tokens": 11292
+        },
+        "scenario_metrics": {
+          "intent_override": {
+            "sample_count": 30,
+            "hit_rate_at_10": 1.0,
+            "mrr": 0.94,
+            "mttc": 3.866667
+          }
+        },
+        "parser": {
+          "sessions": 30,
+          "category_parsed": 30,
+          "avg_constraints": 3.2333,
+          "override_seen": 30
+        }
+      },
+      "paired_vs_decay": {
+        "baseline": 0.923262,
+        "variant": 0.924667,
+        "delta": 0.001405,
+        "lo": -0.013595,
+        "hi": 0.017738,
+        "p_variant_higher": 0.556
+      }
+    },
+    "override:erase": {
+      "note": "wipe every slot (the arm we had been citing)",
+      "summary": {
+        "sample_count": 30,
+        "hit_rate_at_10": 0.733333,
+        "mrr": 0.580132,
+        "mttc": 8.5,
+        "efficiency": 0.25,
+        "recommended_technical_score": 0.590706,
+        "reported_token_usage": {
+          "prompt_tokens": 9641,
+          "completion_tokens": 1651,
+          "total_tokens": 11292
+        },
+        "scenario_metrics": {
+          "intent_override": {
+            "sample_count": 30,
+            "hit_rate_at_10": 0.733333,
+            "mrr": 0.580132,
+            "mttc": 8.5
+          }
+        },
+        "parser": {
+          "sessions": 30,
+          "category_parsed": 30,
+          "avg_constraints": 1.8,
+          "override_seen": 30
+        }
+      },
+      "paired_vs_decay": {
+        "baseline": 0.923262,
+        "variant": 0.590706,
+        "delta": -0.332556,
+        "lo": -0.457833,
+        "hi": -0.212349,
+        "p_variant_higher": 0.0
+      }
+    },
+    "all:decay": {
+      "note": "every earlier requirement to 0.5, replacement at 1.0 (shipped)",
+      "summary": {
+        "sample_count": 200,
+        "hit_rate_at_10": 1.0,
+        "mrr": 0.963345,
+        "mttc": 2.285,
+        "efficiency": 0.8715,
+        "recommended_technical_score": 0.963303,
+        "reported_token_usage": {
+          "prompt_tokens": 53869,
+          "completion_tokens": 9248,
+          "total_tokens": 63117
+        },
+        "scenario_metrics": {
+          "boundary": {
+            "sample_count": 10,
+            "hit_rate_at_10": 1.0,
+            "mrr": 1.0,
+            "mttc": 2.4
+          },
+          "browsing": {
+            "sample_count": 80,
+            "hit_rate_at_10": 1.0,
+            "mrr": 0.95875,
+            "mttc": 2.1875
+          },
+          "buying": {
+            "sample_count": 80,
+            "hit_rate_at_10": 1.0,
+            "mrr": 0.978036,
+            "mttc": 1.8375
+          },
+          "intent_override": {
+            "sample_count": 30,
+            "hit_rate_at_10": 1.0,
+            "mrr": 0.924206,
+            "mttc": 3.7
+          }
+        },
+        "parser": {
+          "sessions": 200,
+          "category_parsed": 200,
+          "avg_constraints": 2.94,
+          "override_seen": 32
+        }
+      },
+      "paired_vs_decay": null
+    },
+    "all:targeted": {
+      "note": "drop only the contradicted attribute",
+      "summary": {
+        "sample_count": 200,
+        "hit_rate_at_10": 1.0,
+        "mrr": 0.965714,
+        "mttc": 2.31,
+        "efficiency": 0.869,
+        "recommended_technical_score": 0.963514,
+        "reported_token_usage": {
+          "prompt_tokens": 46916,
+          "completion_tokens": 8192,
+          "total_tokens": 55108
+        },
+        "scenario_metrics": {
+          "boundary": {
+            "sample_count": 10,
+            "hit_rate_at_10": 1.0,
+            "mrr": 1.0,
+            "mttc": 2.4
+          },
+          "browsing": {
+            "sample_count": 80,
+            "hit_rate_at_10": 1.0,
+            "mrr": 0.95875,
+            "mttc": 2.1875
+          },
+          "buying": {
+            "sample_count": 80,
+            "hit_rate_at_10": 1.0,
+            "mrr": 0.978036,
+            "mttc": 1.8375
+          },
+          "intent_override": {
+            "sample_count": 30,
+            "hit_rate_at_10": 1.0,
+            "mrr": 0.94,
+            "mttc": 3.866667
+          }
+        },
+        "parser": {
+          "sessions": 200,
+          "category_parsed": 200,
+          "avg_constraints": 2.775,
+          "override_seen": 32
+        }
+      },
+      "paired_vs_decay": {
+        "baseline": 0.963303,
+        "variant": 0.963514,
+        "delta": 0.000211,
+        "lo": -0.002364,
+        "hi": 0.00271,
+        "p_variant_higher": 0.546
+      }
+    },
+    "all:erase": {
+      "note": "wipe every slot (the arm we had been citing)",
+      "summary": {
+        "sample_count": 200,
+        "hit_rate_at_10": 0.96,
+        "mrr": 0.907734,
+        "mttc": 3.02,
+        "efficiency": 0.798,
+        "recommended_technical_score": 0.91192,
+        "reported_token_usage": {
+          "prompt_tokens": 46916,
+          "completion_tokens": 8192,
+          "total_tokens": 55108
+        },
+        "scenario_metrics": {
+          "boundary": {
+            "sample_count": 10,
+            "hit_rate_at_10": 1.0,
+            "mrr": 1.0,
+            "mttc": 2.5
+          },
+          "browsing": {
+            "sample_count": 80,
+            "hit_rate_at_10": 1.0,
+            "mrr": 0.94875,
+            "mttc": 2.2125
+          },
+          "buying": {
+            "sample_count": 80,
+            "hit_rate_at_10": 1.0,
+            "mrr": 0.978036,
+            "mttc": 1.8375
+          },
+          "intent_override": {
+            "sample_count": 30,
+            "hit_rate_at_10": 0.733333,
+            "mrr": 0.580132,
+            "mttc": 8.5
+          }
+        },
+        "parser": {
+          "sessions": 200,
+          "category_parsed": 200,
+          "avg_constraints": 2.555,
+          "override_seen": 32
+        }
+      },
+      "paired_vs_decay": {
+        "baseline": 0.963303,
+        "variant": 0.91192,
+        "delta": -0.051383,
+        "lo": -0.07754,
+        "hi": -0.028375,
+        "p_variant_higher": 0.0
+      }
+    }
+  }
+}

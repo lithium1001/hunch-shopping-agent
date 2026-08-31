@@ -1,0 +1,6 @@
+{
+  "completion_tokens": 38,
+  "model": "google/gemma-4-31b-it",
+  "prompt_tokens": 179,
+  "text": "I am showing a single best guess since the top options were too close to call, and I would rather check than pad the list. Do you have any other requirements for these pants?"
+}

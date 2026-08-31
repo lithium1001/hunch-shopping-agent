@@ -1,0 +1,709 @@
+<!-- Storefront console, served by demo/serve.py. Not part of the submission.
+     The palette is injected at serve time from demo/template.html so this page
+     and the static walkthrough cannot drift apart. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shopping Copilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/*TOKENS*/
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--ground);color:var(--text);font:15px/1.55 var(--sans)}
+button,input,textarea{font:inherit;color:inherit}
+
+/* The console gets read on a projector and over a screen share, so its type
+   scale sits one step above the walkthrough page's. `--faint` is the only
+   token overridden and only on light ground, where #7C8384 was about 4:1
+   against white; the dark block keeps its own value, which is already clear
+   of that. Everything else still comes from template.html, so the two pages
+   cannot drift apart on colour. */
+:root{--faint:#6A7172;--rail:288px}
+
+/* ── store header ─────────────────────────────────────────────────────── */
+.top{display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--ink);
+  color:var(--ink-text);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px}
+.mark{width:28px;height:28px;border-radius:6px;background:var(--accent);color:var(--accent-ink);
+  display:grid;place-items:center;font-weight:600;font-size:12px}
+.brand b{font-size:15px;letter-spacing:-.01em}
+.brand span{display:block;color:var(--ink-dim);font-size:11px;margin-top:1px}
+.top .spacer{margin-left:auto}
+.seg{display:flex;border:1px solid var(--nav-chip);border-radius:7px;overflow:hidden}
+.seg button{background:transparent;color:var(--ink-dim);border:0;padding:6px 12px;font-size:13.5px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.seg small{display:block;font-size:11px;opacity:.8;font-weight:400}
+.toggle{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-dim);cursor:pointer}
+.toggle input{appearance:none;width:32px;height:18px;border-radius:99px;background:var(--nav-chip);
+  position:relative;cursor:pointer;transition:background .15s}
+.toggle input:checked{background:var(--accent)}
+.toggle input::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+  background:#fff;transition:left .15s}
+.toggle input:checked::after{left:16px}
+
+/* ── the score panel ──────────────────────────────────────────────────── */
+.scorebtn{display:flex;align-items:center;gap:8px;background:transparent;color:var(--ink-dim);
+  border:1px solid var(--nav-chip);border-radius:7px;padding:6px 11px;font-size:13px;cursor:pointer}
+.scorebtn:hover{background:var(--nav-hover)}
+.scorebtn b{font-family:var(--mono);font-size:13.5px;color:var(--accent)}
+.dlg{border:1px solid var(--line);border-radius:10px;padding:0;background:var(--surface);
+  color:var(--text);width:min(580px,calc(100vw - 32px));box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.dlg::backdrop{background:rgba(15,20,27,.5)}
+.dlghead{display:flex;align-items:baseline;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dlghead h2{margin:0;font-size:16px;font-weight:600}
+.dlghead em{font-style:normal;font-size:12.5px;color:var(--muted)}
+.dlghead button{margin-left:auto;background:transparent;border:0;color:var(--muted);
+  font-size:17px;line-height:1;cursor:pointer;padding:2px 4px}
+.dlgbody{padding:16px 18px 20px;max-height:min(70vh,640px);overflow:auto}
+.big{display:flex;align-items:baseline;gap:11px}
+.big b{font-family:var(--mono);font-size:36px;font-weight:600;letter-spacing:-.02em;line-height:1.05}
+.big span{font-size:13px;color:var(--muted)}
+.formula{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin:7px 0 16px}
+.mrows{display:grid;grid-template-columns:auto 1fr auto;gap:7px 14px;align-items:baseline;font-size:13.5px}
+.mrows .k{color:var(--muted)}
+.mrows .n{font-family:var(--mono);text-align:right}
+.mrows .d{color:var(--faint);font-size:12px}
+.dlgnote{margin-top:16px;padding-top:13px;border-top:1px solid var(--line-soft);
+  font-size:12.5px;color:var(--muted);line-height:1.65}
+.dlgnote b{color:var(--text)}
+
+/* ── shell ────────────────────────────────────────────────────────────── */
+.shell{display:flex;align-items:stretch;height:calc(100% - 45px)}
+.rail{width:var(--rail);flex:none;border-right:1px solid var(--line);background:var(--surface);
+  display:flex;flex-direction:column;min-height:0}
+.body{flex:1;min-width:0;overflow:auto;padding:14px 16px 40px}
+.chat{width:var(--chat);flex:none;border-left:1px solid var(--line);background:var(--surface);
+  display:flex;flex-direction:column;min-height:0}
+
+.head{padding:11px 13px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.head h2{margin:0;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.head .note{margin-top:5px;font-size:12.5px;color:var(--muted);line-height:1.5}
+.scroll{overflow:auto;min-height:0;flex:1}
+.filters{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.filters button{background:var(--surface-3);border:1px solid var(--line-soft);border-radius:99px;
+  padding:3px 10px;font-size:12px;color:var(--muted);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--teal-soft);border-color:var(--teal-line);color:var(--teal-deep)}
+.srow{display:block;width:100%;text-align:left;background:transparent;border:0;
+  border-bottom:1px solid var(--line-soft);padding:8px 13px;cursor:pointer}
+.srow:hover{background:var(--surface-3)}
+.srow[aria-current="true"]{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.srow .id{font-family:var(--mono);font-size:13px}
+.srow .meta{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45}
+
+/* ── the storefront ───────────────────────────────────────────────────── */
+.crumb{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px;font-size:13.5px;color:var(--muted)}
+.crumb b{color:var(--text);font-size:18px;font-weight:600}
+.crumb .pill{background:var(--teal-soft);border:1px solid var(--teal-line);color:var(--teal-deep);
+  border-radius:99px;padding:2px 10px;font-size:12px}
+.subline{font-size:12.5px;color:var(--faint);margin-bottom:12px}
+.banner{background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent-deep);
+  border-radius:var(--radius);padding:9px 13px;font-size:13.5px;margin-bottom:12px;line-height:1.5}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px 12px 11px;display:flex;flex-direction:column;gap:6px;position:relative}
+.card.lead{border-color:var(--accent-line);box-shadow:0 0 0 2px var(--accent-soft)}
+.rank{position:absolute;top:-8px;left:11px;background:var(--nav);color:var(--nav-text);
+  border-radius:99px;font-size:10.5px;padding:1px 8px;font-family:var(--mono)}
+.card.lead .rank{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.card .name{font-size:14.5px;line-height:1.4;font-weight:500;margin-top:3px}
+.card .store{font-size:12.5px;color:var(--teal-deep)}
+.stars{font-size:13px;color:var(--star);letter-spacing:.5px}
+.stars span{color:var(--faint);margin-left:5px;letter-spacing:0}
+.price{font-size:18px;font-weight:600}
+.price s{font-size:11px;color:var(--faint);font-weight:400}
+.aisle{font-size:12px;color:var(--faint)}
+.why{display:flex;flex-wrap:wrap;gap:4px}
+.tag{background:var(--teal-soft);border:1px solid var(--teal-line);color:var(--teal-deep);
+  border-radius:99px;padding:2px 9px;font-size:11.5px}
+.mix{margin-top:2px}
+.bar{height:6px;border-radius:3px;background:var(--surface-3);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.b1{background:var(--bar-1)}.b2{background:var(--bar-2)}.b3{background:var(--bar-3)}
+.mixnums{display:flex;gap:9px;font-family:var(--mono);font-size:11px;color:var(--faint);margin-top:3px}
+
+/* ── inspector ────────────────────────────────────────────────────────── */
+.insp{margin-top:20px}
+.insp > h2{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);
+  margin:0 0 9px;display:flex;gap:9px;align-items:baseline}
+.insp > h2 em{font-style:normal;color:var(--faint);text-transform:none;letter-spacing:0;font-size:12.5px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  margin-bottom:10px;overflow:hidden}
+.panel > h3{margin:0;padding:8px 13px;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--muted);background:var(--surface-2);border-bottom:1px solid var(--line-soft);
+  display:flex;gap:8px;align-items:baseline}
+.panel > h3 .who{margin-left:auto;font-family:var(--mono);text-transform:none;letter-spacing:0;
+  font-size:11.5px;color:var(--faint)}
+.rows{padding:3px 0}
+.r{display:flex;gap:12px;padding:4px 13px;align-items:baseline}
+.r .l{width:150px;flex:none;color:var(--muted);font-size:12.5px}
+.r .v{font-family:var(--mono);font-size:13px;word-break:break-word}
+.r .n{color:var(--faint);font-size:12px;margin-left:auto;text-align:right;max-width:46%}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:5px 9px;text-align:left;border-top:1px solid var(--line-soft);vertical-align:top}
+th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);font-weight:500}
+td.n{font-family:var(--mono);text-align:right;white-space:nowrap}
+tr.hit td{background:var(--accent-soft)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--faint);margin:8px 0 0}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px}
+.flow span{background:var(--surface);border:1px solid var(--line);border-radius:99px;
+  padding:4px 12px;font-size:12.5px;color:var(--muted)}
+.flow span.on{background:var(--teal-soft);border-color:var(--teal-line);color:var(--teal-deep)}
+
+/* ── assistant ────────────────────────────────────────────────────────── */
+.stream{padding:12px;overflow:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:9px}
+.bub{max-width:88%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.55}
+.you{align-self:flex-end;background:var(--teal-soft);border:1px solid var(--teal-line)}
+.ag{align-self:flex-start;background:var(--nav);color:var(--nav-text)}
+.ag .ask{display:block;margin-top:5px;font-family:var(--mono);font-size:11px;color:var(--ink-dim)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
+.chips button{background:var(--accent-soft);border:1px solid var(--accent-line);color:var(--accent-deep);
+  border-radius:99px;padding:6px 13px;font-size:13px;cursor:pointer;text-align:left}
+.chips button:hover{background:var(--accent);color:var(--accent-ink)}
+.composer{border-top:1px solid var(--line);padding:9px 12px;display:flex;gap:7px;align-items:flex-end}
+.composer textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:7px;padding:8px 10px;
+  background:var(--surface-3);min-height:36px;max-height:110px}
+.go{background:var(--accent);color:var(--accent-ink);border:0;border-radius:7px;padding:9px 14px;
+  font-weight:600;cursor:pointer}
+.go:disabled{opacity:.45;cursor:default}
+.outcome{padding:11px 13px;border-top:1px solid var(--line);font-size:13.5px;line-height:1.5}
+.outcome.hit{background:var(--accent-soft);color:var(--accent-deep)}
+.outcome.miss{background:var(--price-soft);color:var(--price)}
+.empty{padding:30px 6px;color:var(--muted);font-size:14.5px;line-height:1.7;max-width:56ch}
+@media (max-width:1180px){
+  .shell{flex-direction:column;height:auto}
+  .rail,.chat{width:auto;border:0;border-bottom:1px solid var(--line)}
+  .scroll{max-height:210px}
+  .body{order:3}
+}
+</style>
+
+<div class="top">
+  <div class="brand">
+    <div class="mark">SC</div>
+    <div><b>Shopping Copilot</b><span>Conversational product search · TechJam Track 4</span></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="seg" id="modeSeg">
+    <button data-mode="official" aria-pressed="true">Simulated customer<small>the 200 scored sessions</small></button>
+    <button data-mode="human" aria-pressed="false">Shop yourself<small>type anything</small></button>
+    <button data-mode="hunt" aria-pressed="false">Hunt a target<small>you pick, then describe it</small></button>
+  </div>
+  <div class="seg" id="stratSeg">
+    <button data-strategy="other" aria-pressed="true">ask = other<small>shipped default</small></button>
+    <button data-strategy="value" aria-pressed="false">ask = value<small>the derived variant</small></button>
+  </div>
+  <button class="scorebtn" id="scoreBtn" aria-haspopup="dialog">Score<b id="scoreNow">–</b></button>
+  <label class="toggle"><input type="checkbox" id="inspToggle"> Inspector</label>
+</div>
+
+<dialog class="dlg" id="scoreDlg">
+  <div class="dlghead"><h2 id="dlgTitle">Score</h2><em id="dlgSub"></em>
+    <button id="dlgClose" aria-label="Close">&#10005;</button></div>
+  <div class="dlgbody" id="dlgBody"></div>
+</dialog>
+
+<div class="shell">
+  <aside class="rail">
+    <div class="head">
+      <h2 id="railTitle">Sessions</h2>
+      <div class="note" id="railNote"></div>
+      <div class="filters" id="filters"></div>
+    </div>
+    <div class="scroll" id="slist"></div>
+  </aside>
+
+  <main class="body" id="center"></main>
+
+  <aside class="chat">
+    <div class="head"><h2>Assistant</h2><div class="note" id="chatNote">–</div></div>
+    <div class="stream" id="stream"></div>
+    <div class="chips" id="chips"></div>
+    <div class="outcome" id="outcome" hidden></div>
+    <div class="composer" id="composer" hidden>
+      <textarea id="input" rows="1" placeholder="Tell me what you're looking for…"></textarea>
+      <button class="go" id="go">Send</button>
+    </div>
+  </aside>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const state = {mode:"official", strategy:"other", token:null, sampleId:"", samples:[],
+               filter:"all", turns:[], busy:false, done:false, inspector:false,
+               target:null, scenario:"", reference:{}, scoreOpen:false,
+               /* Finished sessions, kept per mode and only in this tab.
+                  `official` is keyed by sample_id rather than appended, because
+                  the scorer sees each of the 200 exactly once -- running the
+                  same session twice to watch it again should replace its result,
+                  not add a second copy and quietly reweight the mean. */
+               runs:{official:{}, hunt:[], human:[]}, humanSessions:0};
+
+const SEEDS = [
+  "I need a warm jacket for hiking in winter, nothing too bulky",
+  "looking for a gift for my dad, he wears a lot of plaid shirts",
+  "comfy sneakers for standing all day at work"
+];
+
+/* Openers shaped like the four scenario types the evaluator ships -- offered as
+   starting lines, deliberately NOT as modes. The scenarios differ only in how
+   the first message is built and where one fixed sentence is injected; after
+   that all four run the same `customer_reply`. Rebuilding them as buttons would
+   ask a real person to impersonate the simulator, which is the phrasebook this
+   whole layer was rewritten to stop depending on. So: type anything, and these
+   are here so nobody stares at an empty box. */
+const HUNT_SEEDS = [
+  ["like buying",   "say one hard requirement up front",
+   "I want something in 100% leather"],
+  ["like browsing", "start vague and let it ask",
+   "I'm not sure what I want yet, just looking"],
+  ["like boundary", "refuse to narrow it down",
+   "I don't really have a preference, use your judgment"],
+  ["like override", "change your mind mid-session",
+   "actually, forget what I said: what I really need is something waterproof"]
+];
+
+async function api(path, body){
+  const opts = body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : undefined;
+  const r = await fetch(path, opts);
+  return r.json();
+}
+const esc = (s) => String(s == null ? "" : s)
+  .replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const num = (n) => Number(n).toLocaleString("en-US");
+
+/* ── left rail ────────────────────────────────────────────────────────── */
+function renderFilters(){
+  if (state.mode === "human"){ $("filters").innerHTML = ""; return; }
+  const kinds = ["all"].concat(Array.from(new Set(state.samples.map(s => s.scenario))).sort());
+  $("filters").innerHTML = kinds.map(k =>
+    `<button data-k="${k}" aria-pressed="${k === state.filter}">${k === "all" ? "all" : esc(k)}</button>`).join("");
+  $("filters").querySelectorAll("button").forEach(b => b.onclick = () => {
+    state.filter = b.dataset.k; renderFilters(); renderList();
+  });
+}
+function renderList(){
+  if (state.mode === "hunt"){
+    $("railTitle").textContent = state.target ? "Hunting" : "Pick the target";
+    $("railNote").textContent = state.target
+      ? "Describe it without naming it. The session ends the turn it reaches the top ten."
+      : "Search all 50,000 products and pick one. The agent is never told which.";
+    if (state.target){
+      $("slist").innerHTML =
+        `<div class="srow" style="cursor:default"><div class="meta" style="color:var(--text);font-size:12.5px">
+           <b>${esc(state.target.title)}</b>
+           <div style="opacity:.7;margin-top:4px">${esc(state.target.category)} · ${esc(state.target.parent_asin)}</div>
+         </div></div>
+         <div style="padding:10px 10px 4px;font-size:11px;opacity:.7;text-transform:uppercase;letter-spacing:.04em">Opening lines</div>
+         ${HUNT_SEEDS.map(([tag, why, line], i) =>
+           `<button class="srow" data-seed="${i}"><div class="meta" style="color:var(--text);font-size:12.5px">
+              ${esc(line)}
+              <div style="opacity:.6;margin-top:3px">${esc(tag)}: ${esc(why)}</div>
+            </div></button>`).join("")}
+         <button class="srow" id="pickAgain"><div class="meta">← pick a different target</div></button>`;
+      $("slist").querySelectorAll("button[data-seed]").forEach(b => b.onclick = () => {
+        const line = HUNT_SEEDS[+b.dataset.seed][2];
+        if (state.done) return;
+        $("input").value = line; say(line);
+      });
+      const again = $("pickAgain");
+      if (again) again.onclick = () => { state.target = null; state.token = null; state.turns = [];
+                                         state.done = false; renderOutcome(null); renderList(); renderCentre(); renderChat(); };
+      return;
+    }
+    $("slist").innerHTML =
+      `<div style="padding:8px 10px"><input id="hq" placeholder="search titles, e.g. merino wool socks"
+         style="width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--text);font:inherit"></div>
+       <div id="hres"></div>`;
+    const box = $("hq");
+    let timer = null;
+    box.oninput = () => {
+      clearTimeout(timer);
+      timer = setTimeout(async () => {
+        const q = box.value.trim();
+        if (q.length < 2){ $("hres").innerHTML = ""; return; }
+        const r = await api("/api/search", {q});
+        $("hres").innerHTML = (r.results || []).map(x =>
+          `<button class="srow" data-pid="${esc(x.parent_asin)}" data-title="${esc(x.title)}" data-cat="${esc(x.category)}">
+             <div class="meta" style="color:var(--text);font-size:12.5px">${esc(x.title)}
+               <div style="opacity:.65;margin-top:3px">${esc(x.category)}${x.price ? " · $" + esc(String(x.price)) : ""}</div>
+             </div></button>`).join("") || `<div class="empty" style="padding:12px">nothing matches</div>`;
+        $("hres").querySelectorAll("button").forEach(b => b.onclick = async () => {
+          state.target = {parent_asin: b.dataset.pid, title: b.dataset.title, category: b.dataset.cat};
+          await start(); renderList();
+        });
+      }, 220);
+    };
+    box.focus();
+    return;
+  }
+  if (state.mode === "human"){
+    $("railTitle").textContent = "Try one of these";
+    $("railNote").textContent = "Or write your own. None of these names an aisle, so the agent has to ask: a branch the 200 scored sessions never reach.";
+    $("slist").innerHTML = SEEDS.map(t =>
+      `<button class="srow" data-say="${esc(t)}"><div class="meta" style="color:var(--text);font-size:12.5px">${esc(t)}</div></button>`).join("");
+    $("slist").querySelectorAll("button").forEach(b => b.onclick = async () => {
+      await start(); say(b.dataset.say);
+    });
+    return;
+  }
+  $("railTitle").textContent = state.samples.length + " public sessions";
+  $("railNote").textContent = "The organizer's own customer, turn loop and stopping rule: the ones that produced 0.9633.";
+  const rows = state.samples.filter(s => state.filter === "all" || s.scenario === state.filter);
+  $("slist").innerHTML = rows.map(s =>
+    `<button class="srow" data-id="${s.sample_id}" aria-current="${s.sample_id === state.sampleId}">
+       <span class="id">${s.sample_id}</span>
+       <div class="meta">${esc(s.scenario)} · ${esc(s.difficulty)}${s.tags.length ? " · " + esc(s.tags.slice(0,3).join(", ")) : ""}</div>
+     </button>`).join("");
+  $("slist").querySelectorAll("button").forEach(b => b.onclick = () => {
+    state.sampleId = b.dataset.id; renderList(); start();
+  });
+}
+
+/* ── storefront ───────────────────────────────────────────────────────── */
+function stars(rating, reviews){
+  const v = Number(rating);
+  if (!v) return "";
+  const full = Math.round(v);
+  let out = "";
+  for (let i = 1; i <= 5; i++) out += i <= full ? "★" : "☆";
+  return `<div class="stars">${out}<span>${v.toFixed(1)}${reviews ? " · " + num(reviews) + " ratings" : ""}</span></div>`;
+}
+function card(r, lead){
+  const price = r.price
+    ? `<div class="price">$${esc(r.price)}</div>`
+    : `<div class="price" style="font-size:12px;font-weight:400;color:var(--faint)">price not listed</div>`;
+  const mix = state.inspector ? `
+    <div class="mix">
+      <div class="bar">
+        ${r.bm25 > 0 ? `<i class="b1" style="width:${(100*r.bm25/Math.max(r.total,.0001)).toFixed(1)}%"></i>` : ""}
+        ${r.phrase > 0 ? `<i class="b2" style="width:${(100*r.phrase/Math.max(r.total,.0001)).toFixed(1)}%"></i>` : ""}
+        ${r.prior > 0 ? `<i class="b3" style="width:${(100*r.prior/Math.max(r.total,.0001)).toFixed(1)}%"></i>` : ""}
+      </div>
+      <div class="mixnums"><span>bm25 ${r.bm25.toFixed(2)}</span><span>phrase ${r.phrase.toFixed(2)}</span>
+        <span>prior ${r.prior.toFixed(2)}</span><span>= ${r.total.toFixed(2)}</span></div>
+    </div>` : "";
+  return `<article class="card${lead ? " lead" : ""}">
+    <span class="rank">#${r.rank}</span>
+    <div class="name">${esc(r.title)}</div>
+    ${r.store ? `<div class="store">${esc(r.store)}</div>` : ""}
+    ${stars(r.rating, r.reviews)}
+    ${price}
+    <div class="aisle">${esc(r.category)}</div>
+    ${r.matched.length ? `<div class="why">${r.matched.slice(0,3).map(m =>
+      `<span class="tag">matches “${esc(String(m).slice(0,30))}”</span>`).join("")}</div>` : ""}
+    ${mix}
+  </article>`;
+}
+function storefront(t){
+  const s = t.summary || {};
+  const aisle = s.aisle
+    ? `<b>${esc(s.aisle)}</b><span class="pill">${s.aisle_confirmed ? "you chose this aisle" : "aisle inferred"}</span>`
+    : `<b>All departments</b><span class="pill">aisle not established yet</span>`;
+  const wants = (s.requirements || []).slice(0, 5);
+  const crumb = `<div class="crumb">${aisle}${wants.map(w =>
+    `<span class="pill">${esc(String(w).slice(0,34))}</span>`).join("")}</div>
+    <div class="subline">${num(s.pool || 0)} of ${num(s.catalog || 0)} products searched${
+      s.pool && s.catalog ? ` · narrowed ${Math.round(s.catalog / Math.max(s.pool,1))}×` : ""}</div>`;
+  const banner = s.deferred
+    ? `<div class="banner"><b>Showing ${s.slots} of ${s.top_k} on purpose.</b>
+       ${state.inspector
+         ? `The leader beat the runner-up by only ${s.margin} points, under the confidence
+            threshold, so it asks rather than padding a list it is not sure of.`
+         : `It would rather ask than pad a list it is not sure of.`}</div>` : "";
+  const grid = t.recommendations.length
+    ? `<div class="grid">${t.recommendations.map((r,i) => card(r, i === 0 && s.deferred)).join("")}</div>`
+    : `<div class="empty">No products returned this turn.</div>`;
+  return crumb + banner + grid;
+}
+
+/* ── inspector ────────────────────────────────────────────────────────── */
+function gainTable(rows){
+  const best = Math.max.apply(null, rows.map(r => r.gain).concat([0.0001]));
+  const sorted = rows.slice().sort((a,b) => b.gain - a.gain);
+  return `<table><thead><tr><th>attribute</th><th class="n">share of aisle</th><th class="n">mean idf</th>
+    <th>expected gain</th></tr></thead><tbody>
+  ${sorted.map((r,i) => `<tr${i === 0 ? " class=\"hit\"" : ""}>
+    <td>${esc(r.attribute)}</td><td class="n">${(100 * r.share).toFixed(1)}%</td>
+    <td class="n">${r.mean_idf.toFixed(2)}</td>
+    <td><div class="bar"><i class="b2" style="width:${(100 * r.gain / best).toFixed(1)}%"></i></div></td></tr>`).join("")}
+  </tbody></table>`;
+}
+function inspector(t){
+  const usage = t.usage || {};
+  const stages = t.stages.map(s => `
+    <div class="panel">
+      <h3>${esc(s.title)}<span class="who">${esc(s.component)}</span></h3>
+      <div class="rows">${s.rows.map(r => `
+        <div class="r"><div class="l">${esc(r.label)}</div><div class="v">${esc(r.value)}</div>
+        ${r.note ? `<div class="n">${esc(r.note)}</div>` : ""}</div>`).join("")}</div>
+      ${s.gains ? gainTable(s.gains) : ""}
+    </div>`).join("");
+  return `<section class="insp">
+    <h2>Call chain<em>every algorithmic step this turn took, in the order it ran</em></h2>
+    <div class="flow">
+      <span class="on">turn ${t.turn}</span>
+      <span>${t.elapsed_ms} ms end to end</span>
+      <span>${usage.prompt_tokens || 0} + ${usage.completion_tokens || 0} tokens this session</span>
+    </div>
+    ${stages}
+    <div class="legend">
+      <span><i class="b1"></i>BM25 · the shopper's own sentences</span>
+      <span><i class="b2"></i>exact phrase · extracted requirements</span>
+      <span><i class="b3"></i>purchase-likelihood prior</span>
+    </div>
+  </section>`;
+}
+
+function renderCentre(){
+  if (!state.turns.length){
+    $("center").innerHTML = `<div class="empty">${state.mode === "official"
+      ? "Pick a session on the left, then let the customer speak."
+      : "Say something on the right, or pick an opener."}</div>`;
+    return;
+  }
+  const t = state.turns[state.turns.length - 1];
+  $("center").innerHTML = storefront(t) + (state.inspector ? inspector(t) : "");
+}
+
+/* ── assistant ────────────────────────────────────────────────────────── */
+function renderChat(){
+  $("stream").innerHTML = state.turns.map(t => `
+    <div class="bub you">${esc(t.said)}</div>
+    <div class="bub ag">${esc(t.message)}${state.inspector
+      ? `<span class="ask">ask_attribute = ${esc(JSON.stringify(t.ask_attribute))}</span>` : ""}</div>`).join("");
+  $("stream").scrollTop = 1e9;
+  const last = state.turns[state.turns.length - 1];
+  const opts = (last && last.options) || [];
+  $("composer").hidden = state.mode === "official" || (state.mode === "hunt" && !state.target);
+  if (state.mode === "official"){
+    $("chips").innerHTML = state.done ? "" :
+      `<button id="nextTurn">${state.turns.length ? "Next turn ▸" : "Start ▸"} let the customer speak</button>`;
+    const n = $("nextTurn"); if (n) n.onclick = () => say("");
+    return;
+  }
+  $("chips").innerHTML = opts.map(o => `<button data-say="${esc(o)}">${esc(o)}</button>`).join("");
+  $("chips").querySelectorAll("button").forEach(b => b.onclick = () => say(b.dataset.say));
+}
+/* ── the score panel ──────────────────────────────────────────────────────
+   The organizer's own formula, applied to whatever sessions have finished in
+   this tab. `metric_summary` + `evaluate` in local_evaluator.py: a miss scores
+   reciprocal rank 0 and counts as turn MAX_TURNS+1 = 11 toward MTTC, so the
+   two loops below are that arithmetic and nothing else. Kept client-side on
+   purpose -- the server would have to remember who you are to do it, and the
+   console deliberately holds no state a refresh cannot rebuild. */
+const MAX_TURNS = 10;
+
+function scored(mode){
+  return mode === "official" ? Object.values(state.runs.official)
+       : mode === "hunt"     ? state.runs.hunt
+       : [];
+}
+function metrics(rows){
+  const n = rows.length;
+  if (!n) return null;
+  const hr   = rows.filter(r => r.rank > 0).length / n;
+  const mrr  = rows.reduce((a, r) => a + (r.rank > 0 ? 1 / r.rank : 0), 0) / n;
+  const mttc = rows.reduce((a, r) => a + (r.rank > 0 ? r.turn : MAX_TURNS + 1), 0) / n;
+  const eff  = Math.max(0, Math.min(1, (11 - mttc) / 10));
+  return {n, hr, mrr, mttc, eff, score: 0.5 * hr + 0.3 * mrr + 0.2 * eff};
+}
+function renderScoreButton(){
+  if (state.mode === "human"){
+    $("scoreNow").textContent = "n/a";
+    $("scoreBtn").title = "no hidden target in this mode; nothing to score against";
+    return;
+  }
+  const m = metrics(scored(state.mode));
+  $("scoreNow").textContent = m ? m.score.toFixed(4) : "–";
+  $("scoreBtn").title = m
+    ? `${m.n} finished session${m.n > 1 ? "s" : ""} this tab`
+    : "no finished session yet";
+}
+function mrow(k, v, d){
+  return `<div class="k">${esc(k)}</div><div class="d">${esc(d || "")}</div><div class="n">${esc(v)}</div>`;
+}
+function scenarioTable(rows){
+  const by = {};
+  rows.forEach(r => { (by[r.scenario || " ("] = by[r.scenario || ") "] || []).push(r); });
+  const names = Object.keys(by).sort();
+  if (names.length < 2) return "";
+  return `<table style="margin-top:16px"><thead><tr><th>scenario</th><th class="n">n</th>
+    <th class="n">HR@10</th><th class="n">MRR</th><th class="n">MTTC</th></tr></thead><tbody>
+    ${names.map(k => { const m = metrics(by[k]); return `<tr><td>${esc(k)}</td><td class="n">${m.n}</td>
+      <td class="n">${m.hr.toFixed(3)}</td><td class="n">${m.mrr.toFixed(4)}</td>
+      <td class="n">${m.mttc.toFixed(2)}</td></tr>`; }).join("")}
+    </tbody></table>`;
+}
+function mixedNote(rows){
+  /* The ask=value / ask=other switch changes the agent, so a mean taken across
+     both is a mean of two systems. Cheap to detect, and saying so beats a
+     number that quietly averages the shipped default with the variant. */
+  const kinds = Array.from(new Set(rows.map(r => r.strategy)));
+  if (kinds.length < 2) return "";
+  return `<div class="dlgnote"><b>Mixed configurations.</b> These sessions span
+    ${kinds.map(esc).join(" and ")}: the switch changes the agent, so this mean
+    averages two systems. Reload to start a clean tally.</div>`;
+}
+function referenceNote(){
+  const r = state.reference || {};
+  if (!r.recommended_technical_score) return "";
+  return `<div class="dlgnote">Published run over all ${num(r.sample_count || 200)} public sessions:
+    <b>${r.recommended_technical_score.toFixed(4)}</b>: HR@10 ${r.hit_rate_at_10.toFixed(3)} ·
+    MRR ${r.mrr.toFixed(4)} · MTTC ${r.mttc.toFixed(2)}. That is the number to compare against;
+    a handful of sessions run by hand will bounce around it.</div>`;
+}
+function humanPanel(){
+  /* No hidden target in this mode, so there is nothing for HR, MRR or MTTC to
+     be computed against, and inventing a stand-in target would make the number
+     look like the scored one while measuring something else. What the turns do
+     support is reported instead, and the panel says which is which. */
+  const t = state.runs.human;
+  if (!t.length) return `<div class="empty" style="padding:8px 0">Say something first.</div>`;
+  const opens = t.filter(x => x.turn === 1);
+  const asked = t.filter(x => x.ask).length;
+  const blind = opens.filter(x => !x.aisle).length;
+  const tokens = t.reduce((a, x) => a + x.tokens, 0);
+  const ms = t.map(x => x.ms).sort((a, b) => a - b)[Math.floor(t.length / 2)];
+  return `<div class="mrows">
+    ${mrow("sessions", state.humanSessions, "started in this tab")}
+    ${mrow("turns", t.length, "total")}
+    ${mrow("asked a question", `${asked} / ${t.length}`, "turns where ask_attribute was set")}
+    ${mrow("aisle unknown at turn 1", `${blind} / ${opens.length}`, "no category parsed from the opener")}
+    ${mrow("median turn", `${Math.round(ms)} ms`, "end to end, LLM included")}
+    ${mrow("LLM tokens", num(tokens), "prompt + completion")}
+  </div>
+  <div class="dlgnote"><b>No score here, and that is the point.</b> HR@10, MRR and MTTC all
+    need a ground-truth product, and this mode has none; you are the brief. Use
+    <b>Hunt a target</b> to get a real score out of a session you drove yourself.</div>`;
+}
+function renderScore(){
+  const mode = state.mode;
+  $("dlgTitle").textContent = mode === "official" ? "Simulated customer"
+                            : mode === "hunt" ? "Hunt a target" : "Shop yourself";
+  $("dlgSub").textContent = mode === "human" ? "not a scored mode"
+                                             : "the organizer's metrics, this tab only";
+  if (mode === "human"){ $("dlgBody").innerHTML = humanPanel(); return; }
+  const rows = scored(mode);
+  const m = metrics(rows);
+  if (!m){
+    $("dlgBody").innerHTML = `<div class="empty" style="padding:8px 0">Nothing finished yet.
+      ${mode === "official" ? "Run a session on the left and the numbers land here."
+: "Pick a target and describe it: the session scores when it enters the top ten."}</div>`
+      + referenceNote();
+    return;
+  }
+  $("dlgBody").innerHTML = `
+    <div class="big"><b>${m.score.toFixed(4)}</b>
+      <span>TechnicalScore over ${m.n} session${m.n > 1 ? "s" : ""}</span></div>
+    <div class="formula">0.50·HR@10 + 0.30·MRR + 0.20·(11 − MTTC)/10</div>
+    <div class="mrows">
+      ${mrow("HR@10", m.hr.toFixed(3), "sessions where the target reached the ten")}
+      ${mrow("MRR", m.mrr.toFixed(4), "mean 1/rank, 0 for a miss")}
+      ${mrow("MTTC", m.mttc.toFixed(2), "mean turns to the hit, 11 for a miss")}
+      ${mrow("efficiency", m.eff.toFixed(4), "(11 − MTTC)/10, clipped to [0,1]")}
+    </div>
+    ${mode === "official" ? scenarioTable(rows) : ""}
+    ${mixedNote(rows)}
+    ${referenceNote()}`;
+}
+function renderOutcome(o){
+  const box = $("outcome");
+  if (!o){ box.hidden = true; return; }
+  box.hidden = false;
+  box.className = "outcome " + (o.state === "hit" ? "hit" : "miss");
+  const who = o.target_title ? `${esc(o.target_title.slice(0,70))}` : esc(o.target || "");
+  box.innerHTML = o.state === "hit"
+    ? `<b>Found at rank ${o.rank} on turn ${o.turn}</b> · reciprocal rank ${o.reciprocal_rank}
+       <div style="margin-top:4px;font-size:11.5px;opacity:.85">Hidden target: ${who}</div>`
+    : (o.state === "miss"
+        ? `<b>Not found in 10 turns</b><div style="margin-top:4px;font-size:11.5px;opacity:.85">Hidden target: ${who}</div>`
+        : "<b>Out of turns</b>");
+}
+
+/* ── driving ──────────────────────────────────────────────────────────── */
+async function start(){
+  state.turns = []; state.done = false; renderOutcome(null);
+  if (state.mode === "hunt" && !state.target){ renderCentre(); renderChat(); return; }
+  const r = await api("/api/start", {mode: state.mode, strategy: state.strategy,
+                                     sample_id: state.sampleId || "",
+                                     target: (state.target && state.target.parent_asin) || ""});
+  if (r.error){ $("center").innerHTML = `<div class="empty">${esc(r.error)}</div>`; return; }
+  state.token = r.token;
+  state.scenario = r.scenario || "";
+  if (state.mode === "human"){ state.humanSessions += 1; renderScoreButton(); }
+  $("chatNote").textContent =
+    state.mode === "official"
+      ? `${r.sample_id} · ${r.scenario} · profile: ${(r.profile.preference_tags || []).join(", ") || "–"}`
+    : state.mode === "hunt"
+      ? `hunting ${r.target}: the agent is not told which`
+: "No hidden target: whatever you say is the brief.";
+  renderCentre(); renderChat();
+}
+async function say(text){
+  if (state.busy || state.done || !state.token) return;
+  if (state.mode !== "official" && !text){
+    text = $("input").value.trim();
+    if (!text) return;
+    $("input").value = "";
+  }
+  state.busy = true; $("go").disabled = true;
+  const t = await api("/api/step", {token: state.token, said: text});
+  state.busy = false; $("go").disabled = false;
+  if (t.error){ $("center").innerHTML = `<div class="empty">${esc(t.error)}</div>`; return; }
+  state.turns.push(t);
+  if (state.mode === "human"){
+    const u = t.usage || {};
+    state.runs.human.push({turn: t.turn, ask: t.ask_attribute != null,
+                           aisle: !!(t.summary && t.summary.aisle), ms: t.elapsed_ms || 0,
+                           tokens: (u.prompt_tokens || 0) + (u.completion_tokens || 0)});
+    renderScoreButton();
+    if (state.scoreOpen) renderScore();
+  }
+  if (t.outcome){
+    state.done = true;
+    if (t.outcome.state !== "out_of_turns"){
+      const run = {rank: t.outcome.rank || 0, turn: t.outcome.turn || 11,
+                   scenario: state.scenario, strategy: state.strategy};
+      if (state.mode === "hunt") state.runs.hunt.push(run);
+      else if (state.mode === "official" && state.sampleId) state.runs.official[state.sampleId] = run;
+      renderScoreButton();
+      if (state.scoreOpen) renderScore();
+    }
+    renderOutcome(t.outcome);
+  }
+  renderCentre(); renderChat();
+}
+
+$("scoreBtn").onclick = () => { state.scoreOpen = true; renderScore(); $("scoreDlg").showModal(); };
+$("dlgClose").onclick = () => $("scoreDlg").close();
+$("scoreDlg").addEventListener("close", () => { state.scoreOpen = false; });
+$("go").onclick = () => say("");
+$("input").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); say(""); }
+});
+$("inspToggle").onchange = (e) => { state.inspector = e.target.checked; renderCentre(); renderChat(); };
+$("modeSeg").querySelectorAll("button").forEach(b => b.onclick = async () => {
+  state.mode = b.dataset.mode;
+  $("modeSeg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  state.turns = []; state.done = false; renderOutcome(null);
+  renderFilters(); renderList(); renderScoreButton();
+  state.target = null;
+  if (state.mode === "human") await start(); else { state.token = null; renderCentre(); renderChat(); }
+});
+$("stratSeg").querySelectorAll("button").forEach(b => b.onclick = () => {
+  state.strategy = b.dataset.strategy;
+  $("stratSeg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  if (state.token) start();
+});
+
+(async () => {
+  const [samples, reference] = await Promise.all([api("/api/samples"), api("/api/reference")]);
+  state.samples = samples;
+  state.reference = reference || {};
+  renderFilters(); renderList(); renderCentre(); renderChat(); renderScoreButton();
+})();
+</script>

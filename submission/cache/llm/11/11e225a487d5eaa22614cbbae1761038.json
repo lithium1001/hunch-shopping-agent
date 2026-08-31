@@ -1,0 +1,6 @@
+{
+  "completion_tokens": 40,
+  "model": "google/gemma-4-31b-it",
+  "prompt_tokens": 182,
+  "text": "I am showing a single best guess since the top options were too close to call, and I would rather check with you than pad the list. Do you have any other requirements for these flats?"
+}

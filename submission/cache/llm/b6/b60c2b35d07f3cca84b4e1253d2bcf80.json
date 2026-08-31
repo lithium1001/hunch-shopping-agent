@@ -1,0 +1,6 @@
+{
+  "completion_tokens": 11,
+  "model": "google/gemma-4-31b-it",
+  "prompt_tokens": 512,
+  "text": "30, 37, 38"
+}

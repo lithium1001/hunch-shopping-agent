@@ -1,0 +1,6 @@
+{
+  "completion_tokens": 44,
+  "model": "google/gemma-4-31b-it",
+  "prompt_tokens": 203,
+  "text": "I found one polyester item, but since it is a face mask rather than a blouse, I am showing it as a single best guess to avoid padding the list. Would you like to see other types of clothing?"
+}

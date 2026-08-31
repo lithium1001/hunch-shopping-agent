@@ -1,0 +1,6 @@
+{
+  "completion_tokens": 51,
+  "model": "google/gemma-4-31b-it",
+  "prompt_tokens": 208,
+  "text": "I am showing a single best guess since the top options were too close, but I would rather check with you than pad the list. This shirt leads because it matches your color and material needs, but are there any other preferences I should know about?"
+}

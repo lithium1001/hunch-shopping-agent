@@ -1,0 +1,7 @@
+# No third-party dependencies.
+#
+# The agent runs on the Python standard library alone: json, re, math,
+# collections, pathlib, dataclasses. No network access, no API key, no model
+# credentials, no vector database.
+#
+# Requires Python 3.10 or later (PEP 604 `X | Y` annotations).

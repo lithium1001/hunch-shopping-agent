@@ -1,0 +1,6 @@
+{
+  "completion_tokens": 38,
+  "model": "google/gemma-4-31b-it",
+  "prompt_tokens": 194,
+  "text": "I am showing a single best guess based on the category, but I would rather check than pad the list. Does this style work for you, or are you looking for something else?"
+}

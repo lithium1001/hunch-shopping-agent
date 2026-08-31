@@ -1,0 +1,188 @@
+{
+  "model": "sentence-transformers/all-MiniLM-L6-v2",
+  "weights": [
+    1.0
+  ],
+  "conditions": {
+    "original": [
+      {
+        "weight": null,
+        "summary": {
+          "sample_count": 200,
+          "hit_rate_at_10": 1.0,
+          "mrr": 0.938442,
+          "mttc": 2.55,
+          "efficiency": 0.845,
+          "recommended_technical_score": 0.950533,
+          "reported_token_usage": {
+            "prompt_tokens": 105871,
+            "completion_tokens": 18288,
+            "total_tokens": 124159
+          },
+          "scenario_metrics": {
+            "boundary": {
+              "sample_count": 10,
+              "hit_rate_at_10": 1.0,
+              "mrr": 0.95,
+              "mttc": 2.5
+            },
+            "browsing": {
+              "sample_count": 80,
+              "hit_rate_at_10": 1.0,
+              "mrr": 0.934062,
+              "mttc": 2.4625
+            },
+            "buying": {
+              "sample_count": 80,
+              "hit_rate_at_10": 1.0,
+              "mrr": 0.950119,
+              "mttc": 2.1625
+            },
+            "intent_override": {
+              "sample_count": 30,
+              "hit_rate_at_10": 1.0,
+              "mrr": 0.915132,
+              "mttc": 3.833333
+            }
+          },
+          "parser": {
+            "sessions": 200,
+            "category_parsed": 200,
+            "avg_constraints": 3.3,
+            "override_seen": 31
+          },
+          "dense_stats": null
+        },
+        "paired": null
+      },
+      {
+        "weight": 0.0,
+        "summary": {
+          "sample_count": 200,
+          "hit_rate_at_10": 1.0,
+          "mrr": 0.919964,
+          "mttc": 2.445,
+          "efficiency": 0.8555,
+          "recommended_technical_score": 0.947089,
+          "reported_token_usage": {
+            "prompt_tokens": 25135,
+            "completion_tokens": 4480,
+            "total_tokens": 29615
+          },
+          "scenario_metrics": {
+            "boundary": {
+              "sample_count": 10,
+              "hit_rate_at_10": 1.0,
+              "mrr": 0.9,
+              "mttc": 2.4
+            },
+            "browsing": {
+              "sample_count": 80,
+              "hit_rate_at_10": 1.0,
+              "mrr": 0.941161,
+              "mttc": 2.2125
+            },
+            "buying": {
+              "sample_count": 80,
+              "hit_rate_at_10": 1.0,
+              "mrr": 0.943125,
+              "mttc": 2.125
+            },
+            "intent_override": {
+              "sample_count": 30,
+              "hit_rate_at_10": 1.0,
+              "mrr": 0.808333,
+              "mttc": 3.933333
+            }
+          },
+          "parser": {
+            "sessions": 200,
+            "category_parsed": 200,
+            "avg_constraints": 3.105,
+            "override_seen": 31
+          },
+          "dense_stats": {
+            "turns": 489,
+            "encode_s": 0.0
+          }
+        },
+        "paired": {
+          "baseline": 0.950533,
+          "variant": 0.947089,
+          "delta": -0.003444,
+          "lo": -0.015485,
+          "hi": 0.008513,
+          "p_variant_higher": 0.297
+        },
+        "stats": {
+          "turns": 489,
+          "encode_s": 0.0
+        }
+      },
+      {
+        "weight": 1.0,
+        "summary": {
+          "sample_count": 200,
+          "hit_rate_at_10": 1.0,
+          "mrr": 0.929083,
+          "mttc": 2.425,
+          "efficiency": 0.8575,
+          "recommended_technical_score": 0.950225,
+          "reported_token_usage": {
+            "prompt_tokens": 24989,
+            "completion_tokens": 4410,
+            "total_tokens": 29399
+          },
+          "scenario_metrics": {
+            "boundary": {
+              "sample_count": 10,
+              "hit_rate_at_10": 1.0,
+              "mrr": 0.9,
+              "mttc": 2.4
+            },
+            "browsing": {
+              "sample_count": 80,
+              "hit_rate_at_10": 1.0,
+              "mrr": 0.947917,
+              "mttc": 2.175
+            },
+            "buying": {
+              "sample_count": 80,
+              "hit_rate_at_10": 1.0,
+              "mrr": 0.950833,
+              "mttc": 2.1125
+            },
+            "intent_override": {
+              "sample_count": 30,
+              "hit_rate_at_10": 1.0,
+              "mrr": 0.830556,
+              "mttc": 3.933333
+            }
+          },
+          "parser": {
+            "sessions": 200,
+            "category_parsed": 200,
+            "avg_constraints": 3.035,
+            "override_seen": 31
+          },
+          "dense_stats": {
+            "turns": 485,
+            "encode_s": 15.012164200000399
+          }
+        },
+        "paired": {
+          "baseline": 0.950533,
+          "variant": 0.950225,
+          "delta": -0.000308,
+          "lo": -0.011741,
+          "hi": 0.011423,
+          "p_variant_higher": 0.473
+        },
+        "stats": {
+          "turns": 485,
+          "encode_s": 15.012164200000399
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "original": {
+    "baseline": 0.750401,
+    "variant": 0.963303,
+    "delta": 0.212902,
+    "lo": 0.172906,
+    "hi": 0.250338,
+    "p_variant_higher": 1.0
+  },
+  "light": {
+    "baseline": 0.747258,
+    "variant": 0.95976,
+    "delta": 0.212502,
+    "lo": 0.170041,
+    "hi": 0.251521,
+    "p_variant_higher": 1.0
+  },
+  "plain": {
+    "baseline": 0.752147,
+    "variant": 0.962081,
+    "delta": 0.209934,
+    "lo": 0.170263,
+    "hi": 0.252659,
+    "p_variant_higher": 1.0
+  },
+  "terse": {
+    "baseline": 0.761831,
+    "variant": 0.961781,
+    "delta": 0.19995,
+    "lo": 0.159964,
+    "hi": 0.239822,
+    "p_variant_higher": 1.0
+  },
+  "chatty": {
+    "baseline": 0.616786,
+    "variant": 0.958025,
+    "delta": 0.341239,
+    "lo": 0.287253,
+    "hi": 0.392185,
+    "p_variant_higher": 1.0
+  }
+}

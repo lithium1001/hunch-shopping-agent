@@ -1,0 +1,6 @@
+{
+  "completion_tokens": 33,
+  "model": "google/gemma-4-31b-it",
+  "prompt_tokens": 197,
+  "text": "I am showing you ten watches, starting with the Casio because it explicitly matches your battery and band requirements. Are there any other features you are looking for?"
+}

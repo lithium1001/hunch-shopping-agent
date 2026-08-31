@@ -1,0 +1,6 @@
+{
+  "completion_tokens": 56,
+  "model": "google/gemma-4-31b-it",
+  "prompt_tokens": 260,
+  "text": "I am searching the full catalog and suggest this single best guess, though I would rather check than pad the list. Should I look in Shirts T-Shirts, Shirts Casual Button-Down Shirts, Tees & Blouses Blouses & Button-Down Shirts, or something else?"
+}

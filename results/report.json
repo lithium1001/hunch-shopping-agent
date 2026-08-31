@@ -1,0 +1,1148 @@
+{
+  "source": "results/latest.json",
+  "resamples": 1000,
+  "selfcheck": "exact",
+  "overall": {
+    "hit_rate_at_10": {
+      "point": 1.0,
+      "lo": 1.0,
+      "hi": 1.0
+    },
+    "mrr": {
+      "point": 0.963345,
+      "lo": 0.939607,
+      "hi": 0.985298
+    },
+    "mttc": {
+      "point": 2.285,
+      "lo": 2.15,
+      "hi": 2.42
+    },
+    "efficiency": {
+      "point": 0.8715,
+      "lo": 0.858,
+      "hi": 0.885
+    },
+    "recommended_technical_score": {
+      "point": 0.963303,
+      "lo": 0.954571,
+      "hi": 0.971089
+    }
+  },
+  "splits": {
+    "train": {
+      "n": 140,
+      "point": {
+        "sample_count": 140,
+        "hit_rate_at_10": 1.0,
+        "mrr": 0.965544,
+        "mttc": 2.257143,
+        "efficiency": 0.874286,
+        "recommended_technical_score": 0.96452
+      },
+      "ci": {
+        "hit_rate_at_10": {
+          "point": 1.0,
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "mrr": {
+          "point": 0.965544,
+          "lo": 0.936446,
+          "hi": 0.98852
+        },
+        "mttc": {
+          "point": 2.257143,
+          "lo": 2.092857,
+          "hi": 2.428571
+        },
+        "efficiency": {
+          "point": 0.874286,
+          "lo": 0.857143,
+          "hi": 0.890714
+        },
+        "recommended_technical_score": {
+          "point": 0.96452,
+          "lo": 0.95327,
+          "hi": 0.973357
+        }
+      }
+    },
+    "holdout": {
+      "n": 60,
+      "point": {
+        "sample_count": 60,
+        "hit_rate_at_10": 1.0,
+        "mrr": 0.958214,
+        "mttc": 2.35,
+        "efficiency": 0.865,
+        "recommended_technical_score": 0.960464
+      },
+      "ci": {
+        "hit_rate_at_10": {
+          "point": 1.0,
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "mrr": {
+          "point": 0.958214,
+          "lo": 0.907143,
+          "hi": 1.0
+        },
+        "mttc": {
+          "point": 2.35,
+          "lo": 2.066667,
+          "hi": 2.616667
+        },
+        "efficiency": {
+          "point": 0.865,
+          "lo": 0.838333,
+          "hi": 0.893333
+        },
+        "recommended_technical_score": {
+          "point": 0.960464,
+          "lo": 0.942298,
+          "hi": 0.975667
+        }
+      }
+    },
+    "all": {
+      "n": 200,
+      "point": {
+        "sample_count": 200,
+        "hit_rate_at_10": 1.0,
+        "mrr": 0.963345,
+        "mttc": 2.285,
+        "efficiency": 0.8715,
+        "recommended_technical_score": 0.963303
+      },
+      "ci": {
+        "hit_rate_at_10": {
+          "point": 1.0,
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "mrr": {
+          "point": 0.963345,
+          "lo": 0.939607,
+          "hi": 0.985298
+        },
+        "mttc": {
+          "point": 2.285,
+          "lo": 2.15,
+          "hi": 2.42
+        },
+        "efficiency": {
+          "point": 0.8715,
+          "lo": 0.858,
+          "hi": 0.885
+        },
+        "recommended_technical_score": {
+          "point": 0.963303,
+          "lo": 0.954571,
+          "hi": 0.971089
+        }
+      }
+    }
+  },
+  "by_scenario": {
+    "boundary": {
+      "n": 10,
+      "point": {
+        "sample_count": 10,
+        "hit_rate_at_10": 1.0,
+        "mrr": 1.0,
+        "mttc": 2.4,
+        "efficiency": 0.86,
+        "recommended_technical_score": 0.972
+      },
+      "ci": {
+        "hit_rate_at_10": {
+          "point": 1.0,
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "mrr": {
+          "point": 1.0,
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "mttc": {
+          "point": 2.4,
+          "lo": 1.7,
+          "hi": 3.0
+        },
+        "efficiency": {
+          "point": 0.86,
+          "lo": 0.8,
+          "hi": 0.93
+        },
+        "recommended_technical_score": {
+          "point": 0.972,
+          "lo": 0.96,
+          "hi": 0.986
+        }
+      }
+    },
+    "browsing": {
+      "n": 80,
+      "point": {
+        "sample_count": 80,
+        "hit_rate_at_10": 1.0,
+        "mrr": 0.95875,
+        "mttc": 2.1875,
+        "efficiency": 0.88125,
+        "recommended_technical_score": 0.963875
+      },
+      "ci": {
+        "hit_rate_at_10": {
+          "point": 1.0,
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "mrr": {
+          "point": 0.95875,
+          "lo": 0.91625,
+          "hi": 0.99375
+        },
+        "mttc": {
+          "point": 2.1875,
+          "lo": 1.9875,
+          "hi": 2.3875
+        },
+        "efficiency": {
+          "point": 0.88125,
+          "lo": 0.86125,
+          "hi": 0.90125
+        },
+        "recommended_technical_score": {
+          "point": 0.963875,
+          "lo": 0.948688,
+          "hi": 0.976625
+        }
+      }
+    },
+    "buying": {
+      "n": 80,
+      "point": {
+        "sample_count": 80,
+        "hit_rate_at_10": 1.0,
+        "mrr": 0.978036,
+        "mttc": 1.8375,
+        "efficiency": 0.91625,
+        "recommended_technical_score": 0.976661
+      },
+      "ci": {
+        "hit_rate_at_10": {
+          "point": 1.0,
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "mrr": {
+          "point": 0.978036,
+          "lo": 0.944821,
+          "hi": 1.0
+        },
+        "mttc": {
+          "point": 1.8375,
+          "lo": 1.6875,
+          "hi": 1.9875
+        },
+        "efficiency": {
+          "point": 0.91625,
+          "lo": 0.90125,
+          "hi": 0.93125
+        },
+        "recommended_technical_score": {
+          "point": 0.976661,
+          "lo": 0.964607,
+          "hi": 0.985
+        }
+      }
+    },
+    "intent_override": {
+      "n": 30,
+      "point": {
+        "sample_count": 30,
+        "hit_rate_at_10": 1.0,
+        "mrr": 0.924206,
+        "mttc": 3.7,
+        "efficiency": 0.73,
+        "recommended_technical_score": 0.923262
+      },
+      "ci": {
+        "hit_rate_at_10": {
+          "point": 1.0,
+          "lo": 1.0,
+          "hi": 1.0
+        },
+        "mrr": {
+          "point": 0.924206,
+          "lo": 0.836111,
+          "hi": 1.0
+        },
+        "mttc": {
+          "point": 3.7,
+          "lo": 3.5,
+          "hi": 3.9
+        },
+        "efficiency": {
+          "point": 0.73,
+          "lo": 0.71,
+          "hi": 0.75
+        },
+        "recommended_technical_score": {
+          "point": 0.923262,
+          "lo": 0.893952,
+          "hi": 0.948
+        }
+      }
+    }
+  },
+  "ablation": [
+    {
+      "arm": "-ground_slots",
+      "note": "constraints by template only",
+      "technical_score": 0.968129,
+      "delta": 0.004826,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.968129,
+        "delta": 0.004826,
+        "lo": -0.000782,
+        "hi": 0.010497,
+        "p_variant_higher": 0.955
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.976429,
+      "mttc": 2.24,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "-understanding",
+      "note": "read the simulator's sentences instead of the catalog",
+      "technical_score": 0.967878,
+      "delta": 0.004575,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.967878,
+        "delta": 0.004575,
+        "lo": -0.001082,
+        "hi": 0.010735,
+        "p_variant_higher": 0.924
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.974595,
+      "mttc": 2.225,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "-ground_cat",
+      "note": "category by template only",
+      "technical_score": 0.965854,
+      "delta": 0.002551,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.965854,
+        "delta": 0.002551,
+        "lo": 0.0002,
+        "hi": 0.00585,
+        "p_variant_higher": 0.994
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.970845,
+      "mttc": 2.27,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "-profile",
+      "note": "ignore preference_tags",
+      "technical_score": 0.96495,
+      "delta": 0.001647,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.96495,
+        "delta": 0.001647,
+        "lo": -0.000675,
+        "hi": 0.00465,
+        "p_variant_higher": 0.884
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.969833,
+      "mttc": 2.3,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "+both_slots",
+      "note": "template first, then grounding",
+      "technical_score": 0.964888,
+      "delta": 0.001585,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.964888,
+        "delta": 0.001585,
+        "lo": -0.000204,
+        "hi": 0.004432,
+        "p_variant_higher": 0.924
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.967292,
+      "mttc": 2.265,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "+llm_normalise",
+      "note": "let the model translate ungrounded requirements (needs key or cache)",
+      "technical_score": 0.963714,
+      "delta": 0.000411,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.963714,
+        "delta": 0.000411,
+        "lo": 0.0,
+        "hi": 0.001,
+        "p_variant_higher": 0.854
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.964714,
+      "mttc": 2.285,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "-surface_canon",
+      "note": "match spelled-out units literally (free here, costs on `surface`)",
+      "technical_score": 0.963403,
+      "delta": 0.0001,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.963403,
+        "delta": 0.0001,
+        "lo": 0.0,
+        "hi": 0.0003,
+        "p_variant_higher": 0.625
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.963345,
+      "mttc": 2.28,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "full",
+      "note": "all four components",
+      "technical_score": 0.963303,
+      "delta": 0.0,
+      "paired": null,
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.963345,
+      "mttc": 2.285,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "ask=when_unsure",
+      "note": "retrieval cutoff: stop asking once the list has converged",
+      "technical_score": 0.963303,
+      "delta": 0.0,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.963303,
+        "delta": 0.0,
+        "lo": -0.0003,
+        "hi": 0.0003,
+        "p_variant_higher": 0.356
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.963345,
+      "mttc": 2.285,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "ask=value",
+      "note": "expected-information-gain argmax instead of the hand-set `other`",
+      "technical_score": 0.963303,
+      "delta": 0.0,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.963303,
+        "delta": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "p_variant_higher": 0.0
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.963345,
+      "mttc": 2.285,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "-fallback",
+      "note": "no bag-of-words floor under the parsers",
+      "technical_score": 0.963303,
+      "delta": 0.0,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.963303,
+        "delta": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "p_variant_higher": 0.0
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.963345,
+      "mttc": 2.285,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "-routing",
+      "note": "no exploring/directed track",
+      "technical_score": 0.963303,
+      "delta": 0.0,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.963303,
+        "delta": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "p_variant_higher": 0.0
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.963345,
+      "mttc": 2.285,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "-exclude_recovery",
+      "note": "make exclusion permanent again",
+      "technical_score": 0.963303,
+      "delta": 0.0,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.963303,
+        "delta": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "p_variant_higher": 0.0
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.963345,
+      "mttc": 2.285,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "-slots_in_bag",
+      "note": "no extracted slots in the BM25 bag",
+      "technical_score": 0.963303,
+      "delta": 0.0,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.963303,
+        "delta": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "p_variant_higher": 0.0
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.963345,
+      "mttc": 2.285,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "-llm_message",
+      "note": "deterministic explanation, no model",
+      "technical_score": 0.963303,
+      "delta": 0.0,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.963303,
+        "delta": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "p_variant_higher": 0.0
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.963345,
+      "mttc": 2.285,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "-explain",
+      "note": "one fixed sentence per attribute",
+      "technical_score": 0.963303,
+      "delta": 0.0,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.963303,
+        "delta": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "p_variant_higher": 0.0
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.963345,
+      "mttc": 2.285,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "-rerank",
+      "note": "force the pure standard-library ordering",
+      "technical_score": 0.963303,
+      "delta": 0.0,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.963303,
+        "delta": 0.0,
+        "lo": 0.0,
+        "hi": 0.0,
+        "p_variant_higher": 0.0
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.963345,
+      "mttc": 2.285,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "-cue_override",
+      "note": "retraction by literal prefix",
+      "technical_score": 0.962204,
+      "delta": -0.001099,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.962204,
+        "delta": -0.001099,
+        "lo": -0.0033,
+        "hi": 0.0,
+        "p_variant_higher": 0.0
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.960012,
+      "mttc": 2.29,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "+query_tf",
+      "note": "let a repeated query term count twice",
+      "technical_score": 0.960306,
+      "delta": -0.002997,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.960306,
+        "delta": -0.002997,
+        "lo": -0.008805,
+        "hi": 0.0017,
+        "p_variant_higher": 0.117
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.950685,
+      "mttc": 2.245,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "ctx=recent2",
+      "note": "a two-turn window over the transcript",
+      "technical_score": 0.959668,
+      "delta": -0.003635,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.959668,
+        "delta": -0.003635,
+        "lo": -0.007977,
+        "hi": -0.000587,
+        "p_variant_higher": 0.002
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.955228,
+      "mttc": 2.345,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "ctx=slots+cat",
+      "note": "the aisle and the slots -- 64% fewer query tokens",
+      "technical_score": 0.959573,
+      "delta": -0.00373,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.959573,
+        "delta": -0.00373,
+        "lo": -0.008656,
+        "hi": 0.00065,
+        "p_variant_higher": 0.05
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.953909,
+      "mttc": 2.33,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "route=prior0.6",
+      "note": "the routing hypothesis: back off popularity once the shopper is specific",
+      "technical_score": 0.958988,
+      "delta": -0.004315,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.958988,
+        "delta": -0.004315,
+        "lo": -0.008591,
+        "hi": 9.3e-05,
+        "p_variant_higher": 0.031
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.955292,
+      "mttc": 2.38,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "+query_tf_belief",
+      "note": "and weight the slots by belief, so BM25 hears a retraction",
+      "technical_score": 0.953481,
+      "delta": -0.009822,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.953481,
+        "delta": -0.009822,
+        "lo": -0.017821,
+        "hi": -0.002339,
+        "p_variant_higher": 0.004
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.927603,
+      "mttc": 2.24,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "defer=every_turn",
+      "note": "defer for the whole session \u2014 the arm where HitRate breaks",
+      "technical_score": 0.952114,
+      "delta": -0.011189,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.952114,
+        "delta": -0.011189,
+        "lo": -0.025214,
+        "hi": 0.00065,
+        "p_variant_higher": 0.033
+      },
+      "hit_rate_at_10": 0.98,
+      "mrr": 0.970714,
+      "mttc": 2.455,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 0.9875,
+        "buying": 0.9875,
+        "intent_override": 0.933333
+      }
+    },
+    {
+      "arm": "ctx=slots",
+      "note": "retrieve on the extracted slots alone, not the transcript",
+      "technical_score": 0.949758,
+      "delta": -0.013545,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.949758,
+        "delta": -0.013545,
+        "lo": -0.021208,
+        "hi": -0.007004,
+        "p_variant_higher": 0.0
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.937194,
+      "mttc": 2.57,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "phrase_in_pool",
+      "note": "confine the phrase channel to the category pool",
+      "technical_score": 0.946845,
+      "delta": -0.016458,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.946845,
+        "delta": -0.016458,
+        "lo": -0.036487,
+        "hi": -0.000543,
+        "p_variant_higher": 0.021
+      },
+      "hit_rate_at_10": 0.98,
+      "mrr": 0.947817,
+      "mttc": 2.375,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 0.9625,
+        "buying": 1.0,
+        "intent_override": 0.966667
+      }
+    },
+    {
+      "arm": "-exclude_shown",
+      "note": "re-offer what the shopper passed on",
+      "technical_score": 0.941627,
+      "delta": -0.021676,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.941627,
+        "delta": -0.021676,
+        "lo": -0.035829,
+        "hi": -0.009586,
+        "p_variant_higher": 0.0
+      },
+      "hit_rate_at_10": 0.98,
+      "mrr": 0.936089,
+      "mttc": 2.46,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 0.9875,
+        "buying": 0.9875,
+        "intent_override": 0.933333
+      }
+    },
+    {
+      "arm": "-category",
+      "note": "search the whole catalog",
+      "technical_score": 0.941081,
+      "delta": -0.022222,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.941081,
+        "delta": -0.022222,
+        "lo": -0.033672,
+        "hi": -0.012343,
+        "p_variant_higher": 0.0
+      },
+      "hit_rate_at_10": 0.99,
+      "mrr": 0.926603,
+      "mttc": 2.595,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 0.9875,
+        "buying": 0.9875,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "defer=top3",
+      "note": "show three when unsure instead of one",
+      "technical_score": 0.931718,
+      "delta": -0.031585,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.931718,
+        "delta": -0.031585,
+        "lo": -0.040675,
+        "hi": -0.021871,
+        "p_variant_higher": 0.0
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.836726,
+      "mttc": 1.965,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "-phrase",
+      "note": "drop the exact-phrase channel",
+      "technical_score": 0.9272,
+      "delta": -0.036103,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.9272,
+        "delta": -0.036103,
+        "lo": -0.058793,
+        "hi": -0.018117,
+        "p_variant_higher": 0.0
+      },
+      "hit_rate_at_10": 0.975,
+      "mrr": 0.906333,
+      "mttc": 2.61,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 0.95,
+        "buying": 1.0,
+        "intent_override": 0.966667
+      }
+    },
+    {
+      "arm": "-prior",
+      "note": "drop the purchase-likelihood prior",
+      "technical_score": 0.923868,
+      "delta": -0.039435,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.923868,
+        "delta": -0.039435,
+        "lo": -0.053256,
+        "hi": -0.026768,
+        "p_variant_higher": 0.0
+      },
+      "hit_rate_at_10": 0.995,
+      "mrr": 0.878228,
+      "mttc": 2.855,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 0.966667
+      }
+    },
+    {
+      "arm": "override=erase",
+      "note": "wipe every slot on a retraction",
+      "technical_score": 0.91192,
+      "delta": -0.051383,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.91192,
+        "delta": -0.051383,
+        "lo": -0.07754,
+        "hi": -0.028375,
+        "p_variant_higher": 0.0
+      },
+      "hit_rate_at_10": 0.96,
+      "mrr": 0.907734,
+      "mttc": 3.02,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 0.733333
+      }
+    },
+    {
+      "arm": "ask=ladder",
+      "note": "walk the attribute ladder",
+      "technical_score": 0.906552,
+      "delta": -0.056751,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.906552,
+        "delta": -0.056751,
+        "lo": -0.071895,
+        "hi": -0.043719,
+        "p_variant_higher": 0.0
+      },
+      "hit_rate_at_10": 0.995,
+      "mrr": 0.846506,
+      "mttc": 3.245,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 0.966667
+      }
+    },
+    {
+      "arm": "override=erase-cat",
+      "note": "wipe the category too (only reachable while erasing)",
+      "technical_score": 0.900727,
+      "delta": -0.062576,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.900727,
+        "delta": -0.062576,
+        "lo": -0.091591,
+        "hi": -0.036902,
+        "p_variant_higher": 0.0
+      },
+      "hit_rate_at_10": 0.95,
+      "mrr": 0.890089,
+      "mttc": 3.065,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 0.666667
+      }
+    },
+    {
+      "arm": "-defer",
+      "note": "always fill all ten slots, however unsure",
+      "technical_score": 0.880942,
+      "delta": -0.082361,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.880942,
+        "delta": -0.082361,
+        "lo": -0.096251,
+        "hi": -0.06754,
+        "p_variant_higher": 0.0
+      },
+      "hit_rate_at_10": 1.0,
+      "mrr": 0.647474,
+      "mttc": 1.665,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 1.0,
+        "buying": 1.0,
+        "intent_override": 1.0
+      }
+    },
+    {
+      "arm": "-bm25",
+      "note": "drop lexical BM25",
+      "technical_score": 0.856345,
+      "delta": -0.106958,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.856345,
+        "delta": -0.106958,
+        "lo": -0.139104,
+        "hi": -0.075063,
+        "p_variant_higher": 0.0
+      },
+      "hit_rate_at_10": 0.925,
+      "mrr": 0.803484,
+      "mttc": 3.36,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 0.9125,
+        "buying": 0.925,
+        "intent_override": 0.933333
+      }
+    },
+    {
+      "arm": "ask=none",
+      "note": "never ask a question",
+      "technical_score": 0.80574,
+      "delta": -0.157563,
+      "paired": {
+        "baseline": 0.963303,
+        "variant": 0.80574,
+        "delta": -0.157563,
+        "lo": -0.193779,
+        "hi": -0.124986,
+        "p_variant_higher": 0.0
+      },
+      "hit_rate_at_10": 0.92,
+      "mrr": 0.6718,
+      "mttc": 3.79,
+      "by_scenario": {
+        "boundary": 1.0,
+        "browsing": 0.925,
+        "buying": 0.8875,
+        "intent_override": 0.966667
+      }
+    }
+  ]
+}

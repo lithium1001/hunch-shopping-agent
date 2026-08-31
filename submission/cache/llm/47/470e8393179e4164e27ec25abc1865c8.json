@@ -1,0 +1,6 @@
+{
+  "completion_tokens": 33,
+  "model": "google/gemma-4-31b-it",
+  "prompt_tokens": 228,
+  "text": "I am showing you ten options, starting with a dress that matches all your fabric and import requirements exactly. Do you have any other preferences for style or color?"
+}

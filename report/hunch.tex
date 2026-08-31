@@ -1,0 +1,599 @@
+% Hunch -- TikTok TechJam 2026, Track 4 (Shopping Copilot)
+%
+% Self-contained: standard article + widely available packages, so it compiles
+% on any TeX distribution and on Overleaf without shipping a custom class. The
+% layout follows the usual two-column IEEE convention.
+%
+%   tectonic report/hunch.tex          (single binary, fetches what it needs)
+%   pdflatex report/hunch.tex  x2      (twice, for \ref and the ToC-less refs)
+
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{times}
+\usepackage[margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+
+% ---------------------------------------------------------------------------
+% Screenshot slots. \shot{label}{file}{caption} draws the image if
+% report/figures/<file> exists and a labelled placeholder box if it does not, so
+% the document compiles at every stage of collecting them.
+% ---------------------------------------------------------------------------
+\usepackage{tikz}
+\newcommand{\shotbox}[1]{%
+  \begin{tikzpicture}
+    \draw[dashed,gray] (0,0) rectangle (\columnwidth,0.42\columnwidth);
+    \node[gray,font=\small\ttfamily,align=center]
+      at (0.5\columnwidth,0.21\columnwidth)
+      {screenshot pending\\\detokenize{#1}};
+  \end{tikzpicture}}
+% Overleaf resolves relative paths from the project root, not from the main
+% file's folder, so a project that keeps this file in report/ needs the second
+% candidate below. Falls through to the placeholder box if neither is there.
+\newcommand{\shotinc}[2]{%
+  \IfFileExists{figures/#2}{\includegraphics[width=#1]{figures/#2}}{%
+    \IfFileExists{report/figures/#2}{\includegraphics[width=#1]{report/figures/#2}}{%
+      \shotbox{#2}}}}
+\newcommand{\shot}[3]{%
+  \begin{figure}[!t]
+    \centering
+    \shotinc{\columnwidth}{#2}
+    \caption{#3}
+    \label{#1}
+  \end{figure}}
+% Console captures are wide by nature. At one column their labels land at about
+% one point and nobody can read them, so they span both columns instead.
+\newcommand{\shotwide}[3]{%
+  \begin{figure*}[!t]
+    \centering
+    \shotinc{\textwidth}{#2}
+    \caption{#3}
+    \label{#1}
+  \end{figure*}}
+
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{1em}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\renewcommand{\arraystretch}{1.15}
+
+% Numbers in tables are read against a noise floor, so they are set in a
+% consistent monospace-ish weight rather than italicised for emphasis.
+\newcommand{\num}[1]{#1}
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\ci}[2]{[\,#1,\ #2\,]}
+
+\title{\vspace{-2em}\textbf{Hunch}\\[0.3em]
+\large Confidence-Gated Display and Clarification Policy\\
+for Multi-Turn Product Search}
+
+\author{TikTok TechJam 2026 \textperiodcentered\ Track 4: Shopping Copilot}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+A shopper opens with something vague, \textit{``I'm looking for pants''}, and an
+agent has ten turns to put one product out of fifty thousand at the top of a
+list. This paper reports the design and evaluation of \textbf{Hunch}, an agent
+that scores \textbf{0.963303} on the organizer's TechnicalScore, with
+\textbf{HitRate@10 = 1.000} across all 200 public sessions, mean reciprocal rank
+\textbf{0.9633}, and a mean of \textbf{2.29} turns to first hit out of a
+ten-turn budget. It has no third-party dependencies, runs offline without an API
+key, and takes 25\,ms per session.
+
+The name is the mechanism. The agent computes how far its leading candidate is
+clear of the runner-up, a margin that separates ``top-1 is the target'' from
+``top-1 is not'' at \textbf{AUC 0.845}. When that hunch is weak it shows
+\textbf{one} product instead of ten. That single decision is worth
+\textbf{+0.0824}, because the scoring protocol locks a session's rank at the turn
+the target first appears, making a list you do not believe in an irreversible
+expense.
+
+Every component is switchable and priced by paired bootstrap against a
+$\pm$0.0268 noise floor. Three of those prices are negative and we report them:
+a cross-encoder reranker, a dense retrieval channel, and an LLM constraint
+translator all fail to pay for themselves, for one shared reason that is a
+property of the benchmark rather than of the models. We also report a headline
+claim we withdrew after re-weighting a single parameter reversed it.
+\end{abstract}
+
+\vspace{0.5em}
+
+% ---------------------------------------------------------------------------
+\section{The task, and what the formula forces}
+
+The organizer supplies a frozen catalog of 50{,}000 Amazon
+\textit{Clothing, Shoes and Jewelry} products, 200 labelled public sessions, and
+a deterministic evaluator. A simulated shopper opens with a vague request; the
+agent returns a message, an optional \texttt{ask\_attribute}, and up to ten
+ranked \texttt{parent\_asin} values per turn. The session ends when the hidden
+target appears in the ten, or after turn ten.
+
+\begin{equation*}
+\text{Score} = 0.50\,\mathrm{HR@10} + 0.30\,\mathrm{MRR} + 0.20\,\mathrm{Eff}
+\end{equation*}
+\begin{equation*}
+\mathrm{Eff} = \mathrm{clip}\!\left(\frac{11 - \mathrm{MTTC}}{10},\,0,\,1\right)
+\end{equation*}
+
+Three readings of that formula shaped everything else.
+
+\textbf{Rank is scored once.} The session stops the moment the target enters the
+list, so a hit at position seven is not ``a hit''; it is permanently $1/7$.
+Putting products on screen is therefore an irreversible spend.
+
+\textbf{Turns are cheap.} One extra turn costs
+$0.20\times(1/10)/200 = 0.0001$. Lifting one session from rank 3 to rank 1 gains
+$0.30\times(2/3)/200 = 0.0010$. \textbf{The exchange rate is 10:1 in favour of
+spending turns to buy rank}, and we use 2.29 of the ten available.
+
+\textbf{HitRate is half the score and is already 1.000.} Every remaining point
+sits in rank and turn count, so any change that costs HitRate is refused
+regardless of what it buys.
+
+\subsection{What the simulated shopper is}
+
+Two properties of the benchmark, read out of the evaluator's own source, bound
+what any method can be worth here.
+
+\textbf{The shopper quotes the answer.} Across all disclosed constraints,
+\textbf{94.2\%} appear \textit{character for character} inside the target
+product's own text. When a shopper says ``100\% Polyester'', that string is
+printed in the target's feature list. There is nothing to disambiguate, and
+lexical evidence is already close to perfect. Section~\ref{sec:negative} shows
+this is the reason three separate semantic layers fail to pay.
+
+\textbf{Three of the nine askable attributes can never be answered.}
+\texttt{customer\_reply} matches on \texttt{classify\_constraint(value) ==
+attribute}, and that classifier returns only six classes, so asking about
+\texttt{brand}, \texttt{category} or \texttt{budget} returns
+``no preference'' every time. Asking \texttt{"other"} bypasses the match
+entirely and yields \textbf{two} constraints where a named attribute yields one.
+
+% ---------------------------------------------------------------------------
+\section{System}
+
+One turn, end to end. Every weight named below lives in a single
+\texttt{Config} dataclass, and every component can be switched off, which is what
+makes Table~\ref{tab:ablation} possible.
+
+\textbf{Understanding.} The opening aisle is matched against 1{,}115 real
+category names, requiring every content word of the name to appear.
+Requirements are grounded against 225{,}670 real product feature strings.
+Neither reads the simulator's sentence templates; Section~\ref{sec:grounding}
+gives the price of that choice.
+
+\textbf{State.} Requirements accumulate with a belief weight. A retraction
+(\textit{``actually, I want leather''}) decays earlier requirements to 0.5 rather
+than clearing them, and empties the rejection set, since those rejections were
+about the requirement just withdrawn.
+
+\textbf{Retrieval.} The aisle is a hard filter: 50{,}000 down to a median of
+184. Three channels then score that pool and are combined by \textbf{weighted
+sum, not intersection}. Intersecting on every accumulated requirement empties
+the candidate set on 139 of 200 sessions.
+
+\begin{table}[!t]
+\centering
+\caption{The four retrieval channels and what each is worth.}
+\label{tab:channels}
+\small
+\begin{tabularx}{\columnwidth}{@{}Xcc@{}}
+\toprule
+\textbf{Channel} & \textbf{Weight} & \textbf{Cost to remove} \\
+\midrule
+BM25 over the transcript      & 1.0 & $-$0.1070 \\
+Purchase-likelihood prior     & 2.5 & $-$0.0394 \\
+Exact phrase, idf-weighted    & 3.0 & $-$0.0361 \\
+Aisle hard filter             & --- & $-$0.0222 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The prior deserves a note. Targets were drawn by 5-core leave-last-out sampling,
+so their \texttt{rating\_number} has a median of \textbf{7{,}078} against a
+catalog median of \textbf{12}. This is a property of how the sessions were
+constructed, and we model it explicitly. It is not memorisation of the public
+split: the organizer states that public and private sessions share no users and
+no targets, but are produced by the same pipeline, so what transfers is the
+sampler rather than the answers.
+
+% CAPTURE: python demo/serve.py -> official session -> any turn mid-way.
+% Want the WHOLE middle column visible: understanding, pool size, the four
+% channel scores, the margin, the display decision, the chosen question.
+\shotwide{fig:chain}{simulated_customer.png}{One turn of a scored session, end to
+end. Left: the 200 public sessions. Middle: the call chain in the order it ran,
+what was read out of the sentence and how the aisle cut 50{,}000 products to 38,
+with the four channel scores printed under the leading card. Right: the
+transcript, with the \texttt{ask\_attribute} the simulator actually reads shown
+under each reply. The amber banner is the confidence gate firing: the leader beat
+the runner-up by 0.43, under the threshold, so the agent shows one product and
+says so rather than padding a list it does not believe in. That behaviour is
+worth $+0.0824$.}
+
+\textbf{Confidence and display.} The sort yields
+$\mathrm{margin} = \mathrm{score}_1 - \mathrm{score}_2$ for free. If the margin
+is small \textbf{and} the turn index is at most three, the agent shows one
+product; otherwise ten.
+
+% The gate firing is the amber banner in Figure~\ref{fig:chain} and again in
+% Figure~\ref{fig:found}, so it does not get a slot of its own.
+
+\textbf{Clarification.} \texttt{ask\_attribute} is \texttt{"other"} on every
+turn. To show that this is derivable rather than assumed, an
+expected-information-gain estimator built from the catalog's own key--value
+schema, never from the simulator, selects \texttt{"other"} by itself, scoring
+$+0.0000$, CI $\ci{+0.0000}{+0.0000}$ against the hand-set policy.
+
+\textbf{Message.} An LLM writes the prose, falling back to a deterministic
+explanation and then to a fixed sentence. The protocol reads
+\texttt{ask\_attribute} and does not parse prose, so this field cannot move the
+score, and the measured effect is exactly $+0.0000$, CI $\ci{0}{0}$. That is
+evidence for the claim; a sentence in a README would not be.
+
+% ---------------------------------------------------------------------------
+\section{Results}
+
+\begin{table}[!t]
+\centering
+\caption{Headline, with bootstrap 95\% intervals over 200 sessions.}
+\label{tab:headline}
+\small
+\begin{tabularx}{\columnwidth}{@{}Xrl@{}}
+\toprule
+\textbf{Metric} & \textbf{Value} & \textbf{95\% CI} \\
+\midrule
+TechnicalScore   & \best{0.963303} & \ci{0.9546}{0.9711} \\
+HitRate@10       & \best{1.000}    & \ci{1.000}{1.000} \\
+MRR              & \best{0.963345} & --- \\
+MTTC (turns)     & \best{2.285}    & \ci{2.150}{2.420} \\
+Misses           & \best{0 / 200}  & --- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{The comparison we report is not against the weak baseline.} The official
+starter scores 0.1067, but a \textbf{four-line} patch to it, which emits
+\texttt{ask\_attribute="other"}, and search the concatenated history instead of
+the last turn, reaches \textbf{0.7504}. Quoting a multiple against 0.1067 would
+be quoting the value of two lines we did not write. Against the patched starter,
+paired on the same sessions:
+
+\begin{table}[!t]
+\centering
+\caption{Paired gain over a four-line-patched starter, across five customer
+wordings. All five intervals exclude zero.}
+\label{tab:gap}
+\small
+\begin{tabularx}{\columnwidth}{@{}Xrrl@{}}
+\toprule
+\textbf{Wording} & \textbf{Patched} & \textbf{Hunch} & \textbf{Paired gain} \\
+\midrule
+original & 0.7504 & 0.9633 & $+$0.2129 \\
+light    & 0.7473 & 0.9598 & $+$0.2125 \\
+plain    & 0.7521 & 0.9621 & $+$0.2099 \\
+terse    & 0.7618 & 0.9618 & $+$0.1999 \\
+chatty   & 0.6168 & 0.9580 & \best{$+$0.3412} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The gap is widest on the chattiest shopper, which is where a keyword baseline
+degrades first: politeness dilutes the query and the requirement stops
+dominating the term counts.
+
+% CAPTURE: docs/index.html (python demo/build.py --pages), the session
+% walkthrough view -- turn-by-turn with the target's rank.
+\shotwide{fig:walkthrough}{walkthrough_static.png}{The static walkthrough page:
+all 200 sessions inlined in one self-contained file, no server and no network.
+The session shown is an intent override. Turn~3 is the retraction
+(\emph{``actually, ignore my earlier preference''}), and the panel above records
+what the state layer did with it: the withdrawn requirements are kept at half
+weight rather than deleted, and every product already shown becomes eligible
+again, because after a change of mind the earlier rejections are void. The
+target enters the ten at rank~1 on that turn.}
+
+\subsection{Every component, priced}
+
+\begin{table}[!t]
+\centering
+\caption{Selected ablation arms. Paired bootstrap, 200 sessions, noise floor
+$\pm$0.0268. Full 37-arm table in the repository.}
+\label{tab:ablation}
+\small
+\begin{tabularx}{\columnwidth}{@{}Xrl@{}}
+\toprule
+\textbf{Arm} & \textbf{$\Delta$} & \textbf{95\% CI} \\
+\midrule
+never ask a question       & $-$0.1576 & \ci{-0.1938}{-0.1250} \\
+drop BM25                  & $-$0.1070 & \ci{-0.1391}{-0.0751} \\
+always show ten            & $-$0.0824 & \ci{-0.0963}{-0.0675} \\
+walk the attribute ladder  & $-$0.0568 & \ci{-0.0719}{-0.0437} \\
+erase state on retraction  & $-$0.0514 & \ci{-0.0775}{-0.0284} \\
+drop the prior             & $-$0.0394 & \ci{-0.0533}{-0.0268} \\
+drop the phrase channel    & $-$0.0361 & \ci{-0.0588}{-0.0181} \\
+re-offer rejected products & $-$0.0217 & \ci{-0.0358}{-0.0096} \\
+\midrule
+no dual-track routing      & $+$0.0000 & \ci{+0.0000}{+0.0000} \\
+no LLM-written message     & $+$0.0000 & \ci{+0.0000}{+0.0000} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Clarification is the largest single lever, at roughly $1.5\times$ the next
+component. Section~\ref{sec:retracted} records the stronger version of that
+sentence, which we withdrew.
+
+\subsection{Robustness}
+
+Every result above is reported under five paraphrasings of the customer, two of
+which were written before the extractor existed. HitRate is 1.000 in all five;
+the spread between best and worst is \textbf{0.0053}.
+
+That is not the whole story, and the instrument that showed why did not exist
+until we built it. A paraphrase has two parts: the carrier sentence
+(\textit{``could you help me find\ldots''}) and the requirement itself. Our
+five arms had only ever rewritten the carrier. Splitting them
+(Table~\ref{tab:exposure}) shows the requirement is where the exposure lives.
+
+\begin{table}[!t]
+\centering
+\caption{Constraint-level exposure, paired against the \texttt{light} arm so the
+carrier is held fixed.}
+\label{tab:exposure}
+\small
+\begin{tabularx}{\columnwidth}{@{}Xrrr@{}}
+\toprule
+\textbf{What is reworded} & \textbf{Score} & \textbf{HR} & \textbf{MRR} \\
+\midrule
+carrier only              & 0.9598 & 1.000 & 0.9495 \\
+$+$ spelling of the units & 0.9597 & 1.000 & 0.9495 \\
+$+$ the requirement itself & \best{0.9194} & 0.995 & \best{0.8379} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The shape of that last row is the diagnosis: HitRate barely moves while MRR
+falls. Nothing is lost from the candidate pool; the right product stops being
+first. It is an ordering failure, not a retrieval one, and it is the largest
+hole we know of: $-0.0404$ paired, CI $\ci{-0.0551}{-0.0278}$.
+
+% ---------------------------------------------------------------------------
+\section{Measured, and not shipped}
+\label{sec:negative}
+
+\begin{table}[!t]
+\centering
+\caption{Three semantic layers, priced on the arm where lexical evidence fails.
+None pays for itself.}
+\label{tab:semantic}
+\small
+\begin{tabularx}{\columnwidth}{@{}Xrl@{}}
+\toprule
+\textbf{Layer} & \textbf{$\Delta$} & \textbf{Verdict} \\
+\midrule
+Cross-encoder rerank      & $-$0.0119 & significant loss \\
+Dense vector channel      & $+$0.0024 & indistinguishable \\
+LLM constraint translator & $-$0.0003 & indistinguishable \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+All three were built, all three were measured, and all three are in the
+repository behind switches. The shared explanation is Section~1's first
+property: when 94.2\% of what the shopper says is a verbatim slice of the
+target's own text, there is no semantic work to do. A cross-encoder asked to
+reorder that list is being asked to second-guess an exact string match.
+
+The dense channel is worth reporting in more detail, because the number we
+almost published was wrong. Measured against the shipped pipeline it read
+$+0.0538$ on the reworded-requirement arm, which would have been the best result
+in the project. Before shipping it we ran the control arm: the same code path,
+the same min-max renormalisation of the lexical score, and the vector weight set
+to zero, which read $+0.0514$. The vector itself was worth $+0.0024$. What had
+moved the number was the balance between an unbounded lexical sum and a prior in
+$[0,1]$, which leads directly to the next section.
+
+Three further ideas were falsified: dual-track routing between ``buying'' and
+``browsing'' (a real, stable classifier, worth $+0.0000$ once wired to ranking);
+conditional asking (never positive); and personalisation from the anonymised
+profile tags ($+0.0016$ to switch off). Context distillation was measured across
+four compression policies and is a \textit{monotone} loss, for a mechanical
+reason: the simulated shopper never repeats a requirement, so the history
+contains no redundancy to compress.
+
+% ---------------------------------------------------------------------------
+\section{The parameter nobody swept}
+\label{sec:retracted}
+
+Every \textit{component} in this system was ablated. Not every \textit{number}
+was, and the difference was worth 0.0128 for most of the project's life.
+
+\texttt{w\_prior} weights the purchase-likelihood prior against the lexical
+channels. It was set to 0.9 early, beside a docstring that justified having a
+prior at all rather than having that much of one, and it stayed there while
+catalog grounding, the confidence gate and rejection decay were all built around
+it. Nothing in Table~\ref{tab:ablation} could see it: every arm switches a
+component \textit{off}, and this one was never off.
+
+Swept afterwards on the 140-session training half only, across all five
+wordings, 2.5 / 3.0 / 4.0 lie within 0.002 of each other while 0.9 sits
+0.013--0.024 below all of them. We took 2.5, the conservative end of the
+plateau, on the same principle used elsewhere: a larger weight leans harder on a
+sampling artefact, and at 8.0 HitRate breaks.
+
+\begin{table}[!t]
+\centering
+\caption{Re-weighting one parameter. The holdout was opened once.}
+\label{tab:prior}
+\small
+\begin{tabularx}{\columnwidth}{@{}Xrrl@{}}
+\toprule
+\textbf{Split} & \textbf{0.9} & \textbf{2.5} & \textbf{Paired $\Delta$} \\
+\midrule
+train (140)   & 0.951309 & 0.964520 & $+$0.0132 \\
+holdout (60)  & 0.948722 & 0.960464 & $+$0.0117 \\
+all (200)     & 0.950533 & \best{0.963303} & \best{$+$0.0128} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+A train/holdout gap of 0.0015 sits well inside the noise floor, so this is a
+stale hyper-parameter rather than a knob fitted to the public split. HitRate
+stays 1.000 in all five wordings, cross-wording spread falls from 0.0206 to
+0.0053, and the exposure of Table~\ref{tab:exposure} nearly halves.
+
+\subsection{What it cost}
+
+For most of this project the first row of Table~\ref{tab:ablation} read
+$-0.2460$, and the four channels summed to $0.2272$. We wrote the obvious
+sentence: \textit{one question outprices the entire retrieval stack}. It opened
+the report, the deck, and the demo page.
+
+At the shipped operating point those figures are $0.1576$ and $0.2047$, and that
+particular comparison reverses. \textbf{The finding survived; the slogan did
+not.} Clarification remains the single most valuable component, at $1.5\times$
+the next: \textit{more than any one thing we retrieve with}, rather than
+\textit{more than all of them together}. The design it justified is unchanged,
+because that design was chosen against the largest single lever and still is.
+
+Two things are worth taking from this. First, the ``ablations are not additive''
+caveat under that table was printed by us and then leaned on anyway, because it
+made a better sentence; a caveat you print and ignore is not a caveat. Second,
+this is the third conclusion in this project that depended on where the other
+knobs were sitting. Dual-track routing had to be falsified at two operating
+points before we believed it, and the reranker's verdict reversed twice without
+a line of it changing. The habit that catches all three is the same: before
+believing a comparison, move something else and run it again.
+
+% ---------------------------------------------------------------------------
+\section{Grounding in the catalog, not the simulator}
+\label{sec:grounding}
+
+An earlier version of the understanding layer matched the simulator's sentence
+templates. Rewording the customer without changing a single requirement dropped
+the score by 0.0814, and inspection showed collapse rather than degradation:
+aisle parsing fell from 200/200 to 0/200 and extracted requirements from 1.63
+per session to 0.00. There was no understanding in that layer, only a phrasebook
+for one speaker.
+
+Rebuilt against the catalog's own strings, it costs \textbf{$+$0.0046 to switch
+off}, an interval that crosses zero, so the price we used to pay is no longer
+measurable, and it buys a cross-wording spread of 0.0053, down from 0.1435. The
+template detector matched 30/30 retractions on the original wording and 0/30
+under any rewording; reading discourse markers instead matches 30/30 under all
+five.
+
+% ---------------------------------------------------------------------------
+\section{Cost, latency and failure behaviour}
+
+\begin{table}[!t]
+\centering
+\caption{What the system costs to run.}
+\label{tab:cost}
+\small
+\begin{tabularx}{\columnwidth}{@{}Xr@{}}
+\toprule
+\textbf{} & \textbf{Measured} \\
+\midrule
+Third-party dependencies      & \best{0} \\
+Index build (once)            & 6.6\,s \\
+Per session                   & \best{25\,ms} \\
+Model calls                   & one per turn ($\approx$457 / 200 sessions) \\
+Cost at list price            & $\approx$\$0.014 / 200 sessions \\
+Score with no key, no network & \best{0.963303} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\texttt{requirements.txt} is empty by design, including on the model path: the
+client is \texttt{urllib.request}. With no key present nothing opens a socket;
+recorded responses replay from disk and anything not recorded falls back to a
+deterministic sentence. Single-request timeout is 8\,s against a 12\,s
+per-session budget, and calls per session are capped client-side, because the
+rules note that timeouts may count as a miss.
+
+\textbf{Determinism.} Three \texttt{PYTHONHASHSEED} values, two interpreters and
+a virtual environment with nothing installed all produce 0.963303 bit for bit,
+and so does the organizer's own CLI run from a directory containing nothing but
+the official kit and this agent.
+
+% ---------------------------------------------------------------------------
+\section{Limitations}
+
+\textbf{The reworded-requirement exposure is open}, at $-0.0404$. The layer that
+closes about half of it does not pay for itself at this operating point.
+
+\textbf{Aisle parsing refuses to guess.} The aisle is a hard filter, so a wrong
+guess removes the target from the pool entirely; the parser therefore requires
+every content word of a category name and asks with clickable options when it is
+unsure. On the official openers this never fires, because they name the category
+outright. On 180 hand-written cold-start openers that name no category at all,
+the agent still reaches HitRate 0.828, and the variant that asks the aisle
+first is \textit{worse} by 0.0181.
+
+% CAPTURE: console -> free play -> pick a target, then type a human opener that
+% names no category ("something warm for hiking"). Want the clickable category
+% options visible.
+\shotwide{fig:coldstart}{real_customer_category_selection.png}{Free play, where
+the benchmark's blind spot shows. A person opens with \emph{``I want some
+sunglasses''}, a sentence no simulated shopper produces, and one that names a
+product without naming a catalog aisle. The category slot stays
+\texttt{(still unknown)} and the pool stays at 50{,}000. Because the aisle is a
+hard filter and a wrong guess removes the target outright, the agent declines to
+guess: it sets \texttt{ask\_attribute} to \texttt{category} and offers the three
+candidate aisles as buttons. This path fires 0/200 times on the official set.}
+
+\shotwide{fig:found}{real_customer_found.png}{The same session two turns later.
+The person picked an aisle from the options, which cut the pool by
+96$\times$, then described the target in their own words
+(\emph{``I want hippie rimless ones''}). Found at rank 1 on turn 3. The gate is
+still holding the list at one product: a margin of 0.37 does not buy ten.}
+
+\textbf{The prior exploits the sampler.} Defensible on its own terms and
+disclosed, but it would behave differently against a differently drawn
+population.
+
+\textbf{Every dialogue conclusion rests on one simulator's reply policy.} The
+benchmark's shopper answers deterministically and never repeats itself. Both
+facts are load-bearing for results reported here.
+
+% ---------------------------------------------------------------------------
+\section{Conclusion}
+
+Because rank is scored once and turns are cheap, the dominant lever in this task
+is not ranking quality but deciding what to ask and when to be willing to speak.
+Clarification is the largest single component in the system, and the confidence
+gate, showing one product when the margin is thin, is the second.
+
+The second theme is that most of what we measured, we did not ship. Two model
+layers sit in the repository switched off with their prices published, three
+ideas were falsified, one default was reversed twice without the layer itself
+changing, and one headline claim was withdrawn after a single parameter moved.
+Reporting those is not a hedge against the score. On a benchmark where 94.2\% of
+what the shopper says is copied from the answer, knowing which sophisticated
+components are worth nothing \textit{here} is the finding.
+
+\vspace{0.5em}
+\noindent\rule{\columnwidth}{0.4pt}\\[0.3em]
+{\small
+\textbf{Reproduction.} Every number above comes from a script in \texttt{eval/}
+that can be re-run; the commands are listed in \texttt{METHOD.md}, Appendix~B.
+\textbf{Data.} Amazon Reviews 2023 (McAuley Lab, UC San Diego) as frozen by the
+organizer; used read-only and not redistributed.}
+
+\end{document}

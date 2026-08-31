@@ -1,0 +1,6 @@
+{
+  "completion_tokens": 11,
+  "model": "google/gemma-4-31b-it",
+  "prompt_tokens": 479,
+  "text": "15, 16, 25"
+}
